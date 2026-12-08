@@ -58,7 +58,7 @@ export default function TextsEditor() {
   const visible = entries.filter((entry) => {
     if (entry.page !== page) return false;
     if (!query.trim()) return true;
-    const haystack = `${entry.label} ${entry.key} ${entry.hr} ${entry.en} ${entry.de} ${entry.it}`.toLowerCase();
+    const haystack = `${entry.label} ${entry.hr} ${entry.en} ${entry.de} ${entry.it}`.toLowerCase();
     return haystack.includes(query.trim().toLowerCase());
   });
   const orderedVisible = visible.slice().sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, "hr"));
@@ -123,8 +123,7 @@ export default function TextsEditor() {
             .filter((entry) => entry.section === section)
             .map((entry) => (
               <label key={entry.key} className="block rounded-2xl border border-stone-200 bg-white p-3">
-                <span className="block text-sm font-medium text-stone-800">{entry.label}</span>
-                <span className="mb-2 block text-[11px] font-normal text-stone-400">{entry.key}</span>
+                <span className="mb-2 block text-sm font-medium text-stone-800">{entry.label}</span>
                 <textarea
                   value={entry[locale]}
                   onChange={(event) => update(entry.key, event.target.value)}

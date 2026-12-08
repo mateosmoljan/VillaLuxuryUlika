@@ -21,7 +21,7 @@ export default function LoginForm({ configured }: { configured: boolean }) {
     });
     setPending(false);
     if (response.status === 503) {
-      setError("Prijava nije postavljena. U Vercelu dodaj HOST_PASSWORD_HASH i SESSION_SECRET.");
+      setError("Prijava još nije postavljena u Vercelu.");
       return;
     }
     if (response.status === 429) {
@@ -43,8 +43,7 @@ export default function LoginForm({ configured }: { configured: boolean }) {
       <p className="mb-4 text-sm text-stone-500">Samo za domaćina. Nema javne registracije.</p>
       {configured ? null : (
         <p className="mb-4 text-sm text-stone-600">
-          Za Production u Vercelu postavi <code>HOST_PASSWORD_HASH</code> i <code>SESSION_SECRET</code>.
-          Javna stranica radi i bez toga.
+          Prijava još nije postavljena. Javna stranica radi i bez toga.
         </p>
       )}
       <label>

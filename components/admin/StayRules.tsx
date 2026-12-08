@@ -80,9 +80,11 @@ export default function StayRules() {
             <label key={rule.id} className="flex items-center justify-between gap-3 text-sm">
               <span>
                 Vila · Minimalni boravak · {rule.label}
-                <span className="block text-[11px] font-normal text-stone-400">
-                  {rule.kind === "easter" ? "Veliki četvrtak do Uskrsnog ponedjeljka" : rule.kind === "default" ? "Ostatak godine, uključujući zimu" : `${rule.from} → ${rule.to}`}
-                </span>
+                {rule.kind === "window" ? null : (
+                  <span className="block text-[11px] font-normal text-stone-400">
+                    {rule.kind === "easter" ? "Veliki četvrtak do Uskrsnog ponedjeljka" : "Ostatak godine, uključujući zimu"}
+                  </span>
+                )}
               </span>
               <input
                 inputMode="numeric"

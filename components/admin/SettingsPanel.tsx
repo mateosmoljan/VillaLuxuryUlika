@@ -10,10 +10,10 @@ type Status = {
 };
 
 const envHelp = [
-  ["HOST_PASSWORD_HASH", "Postavke · Hash lozinke za prijavu", "Bcrypt hash, ne sama lozinka. Naredba ispiše samo hash: node -e \"console.log(require('bcryptjs').hashSync(process.argv[1], 12))\" -- zamijeni-ovaj-tekst"],
-  ["SESSION_SECRET", "Postavke · Tajna za prijavnu sesiju", "Duga slučajna tajna za potpis kolačića. Na Productionu već postoji."],
-  ["DATABASE_URL", "Postavke · Adresa baze sadržaja", "Neon je postavlja sam kad spojiš besplatnu bazu."],
-  ["BLOB_READ_WRITE_TOKEN", "Postavke · Pristup spremištu fotografija", "Vercel Blob. Na ovom projektu je već spojen."],
+  ["HOST_PASSWORD_HASH", "Postavke · Hash lozinke za prijavu", "U Vercelu stoji hash lozinke, ne sama lozinka."],
+  ["SESSION_SECRET", "Postavke · Tajna za prijavnu sesiju", "Tajna kojom se potpisuje prijava. Na produkciji već postoji."],
+  ["DATABASE_URL", "Postavke · Adresa baze sadržaja", "Pojavi se sama kad spojiš besplatnu Neon bazu."],
+  ["BLOB_READ_WRITE_TOKEN", "Postavke · Pristup spremištu fotografija", "Već je spojen na ovom projektu."],
 ];
 
 export default function SettingsPanel() {
@@ -42,7 +42,7 @@ export default function SettingsPanel() {
           <li>Spoji bazu na Production, Preview i Development.</li>
           <li>Otvori /admin. Postojeći tekstovi, slike i cijene uvezu se sami. Javna stranica ostaje ista dok nešto ne promijeniš.</li>
         </ol>
-        <p className="mt-3 text-sm">{status?.env.DATABASE_URL ? "DATABASE_URL je postavljen u ovom okruženju." : "DATABASE_URL još nije postavljen u ovom okruženju."}</p>
+        <p className="mt-3 text-sm">{status?.env.DATABASE_URL ? "Baza je postavljena u ovom okruženju." : "Baza još nije postavljena u ovom okruženju."}</p>
       </section>
       <section className="rounded-2xl border border-stone-200 bg-white p-4">
         <h2 className="font-semibold">Varijable</h2>
@@ -53,8 +53,7 @@ export default function SettingsPanel() {
                 {label}{" "}
                 <span className={status?.env[key] ? "text-emerald-700" : "text-stone-400"}>{status?.env[key] ? "postavljeno" : "nije postavljeno ovdje"}</span>
               </p>
-              <p className="text-[11px] text-stone-400">{key}</p>
-              <p className="text-stone-500">{help}</p>
+              <p className="text-sm font-normal text-stone-500">{help}</p>
             </li>
           ))}
         </ul>

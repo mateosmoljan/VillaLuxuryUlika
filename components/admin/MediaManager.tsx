@@ -185,7 +185,7 @@ function SortableCard({
       </button>
       <div className="space-y-2 p-3">
         <p className="text-sm font-medium text-stone-800">{mediaFieldLabel(item.collection, index)}</p>
-        <p className="text-[11px] text-stone-400">Alt tekst · {localeLabels[locale]} · {item.id}</p>
+        <p className="text-[11px] text-stone-400">Alt tekst · {localeLabels[locale]}</p>
         <input value={alt} onChange={(event) => onAlt(event.target.value)} aria-label={`${mediaFieldLabel(item.collection, index)}, alt tekst ${localeLabels[locale]}`} className="h-10 w-full rounded-xl border border-stone-200 px-3 text-sm" />
         <div className="flex gap-2 text-sm">
           <label className="cursor-pointer rounded-full border border-stone-300 px-3 py-1.5">
