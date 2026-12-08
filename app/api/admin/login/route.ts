@@ -4,7 +4,6 @@ import {
   allowLogin,
   clientIp,
   createSessionValue,
-  emailsMatch,
   isAuthConfigured,
   passwordMatches,
   sessionCookieOptions,
@@ -20,10 +19,8 @@ export async function POST(request: Request) {
   if (!allowLogin(ip)) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
-  const body = (await request.json().catch(() => ({}))) as { email?: string; password?: string };
-  const emailOk = emailsMatch(body.email || "");
-  const passwordOk = await passwordMatches(body.password || "");
-  if (!emailOk || !passwordOk) {
+  const body = (await request.json().catch(() => ({}))) as { password?: string };
+  if (!(await passwordMatches(body.password || ""))) {
     return NextResponse.json({ error: "invalid" }, { status: 401 });
   }
   const response = NextResponse.json({ ok: true });

@@ -10,8 +10,7 @@ type Status = {
 };
 
 const envHelp = [
-  ["HOST_EMAIL", "E-mail domaćina. Nema registracije niti drugih korisnika."],
-  ["HOST_PASSWORD_HASH", "bcrypt hash lozinke, ne sama lozinka. Napravi ga naredbom node -e \"console.log(require('bcryptjs').hashSync('lozinka', 12))\"."],
+  ["HOST_PASSWORD_HASH", "bcrypt hash lozinke, ne sama lozinka. Naredba ispiše samo hash: node -e \"console.log(require('bcryptjs').hashSync(process.argv[1], 12))\" -- zamijeni-ovaj-tekst"],
   ["SESSION_SECRET", "Duga slučajna tajna za potpis kolačića. Na Productionu već postoji."],
   ["DATABASE_URL", "Neon je postavlja sam kad spojiš besplatnu bazu."],
   ["BLOB_READ_WRITE_TOKEN", "Vercel Blob. Na ovom projektu je već spojen."],

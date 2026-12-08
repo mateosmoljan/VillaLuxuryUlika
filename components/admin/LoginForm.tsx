@@ -6,7 +6,6 @@ import { adminBrand } from "@/lib/admin/brand";
 
 export default function LoginForm({ configured }: { configured: boolean }) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -18,11 +17,11 @@ export default function LoginForm({ configured }: { configured: boolean }) {
     const response = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ password }),
     });
     setPending(false);
     if (response.status === 503) {
-      setError("Prijava nije postavljena. U Vercelu dodaj HOST_EMAIL, HOST_PASSWORD_HASH i SESSION_SECRET.");
+      setError("Prijava nije postavljena. U Vercelu dodaj HOST_PASSWORD_HASH i SESSION_SECRET.");
       return;
     }
     if (response.status === 429) {
@@ -30,7 +29,7 @@ export default function LoginForm({ configured }: { configured: boolean }) {
       return;
     }
     if (!response.ok) {
-      setError("E-mail ili lozinka nisu točni.");
+      setError("Lozinka nije točna.");
       return;
     }
     router.push("/admin");
@@ -44,14 +43,10 @@ export default function LoginForm({ configured }: { configured: boolean }) {
       <p className="mb-4 text-sm text-stone-500">Samo za domaćina. Nema javne registracije.</p>
       {configured ? null : (
         <p className="mb-4 text-sm text-stone-600">
-          Za Production u Vercelu postavi <code>HOST_EMAIL</code>, <code>HOST_PASSWORD_HASH</code> i <code>SESSION_SECRET</code>.
+          Za Production u Vercelu postavi <code>HOST_PASSWORD_HASH</code> i <code>SESSION_SECRET</code>.
           Javna stranica radi i bez toga.
         </p>
       )}
-      <label>
-        E-mail
-        <input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
-      </label>
       <label>
         Lozinka
         <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />

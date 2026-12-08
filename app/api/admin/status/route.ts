@@ -26,7 +26,6 @@ export async function GET() {
       priced: days.filter((day) => day.price != null).length,
     },
     env: {
-      HOST_EMAIL: Boolean(process.env.HOST_EMAIL),
       HOST_PASSWORD_HASH: Boolean(process.env.HOST_PASSWORD_HASH),
       SESSION_SECRET: Boolean(process.env.SESSION_SECRET),
       DATABASE_URL: Boolean(process.env.DATABASE_URL || process.env.POSTGRES_URL),

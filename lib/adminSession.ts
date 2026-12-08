@@ -1,4 +1,4 @@
-import { createHash, createHmac, timingSafeEqual } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 
@@ -11,7 +11,7 @@ export function passwordHash() {
 }
 
 export function isAuthConfigured() {
-  return Boolean(process.env.HOST_EMAIL && passwordHash() && process.env.SESSION_SECRET);
+  return Boolean(passwordHash() && process.env.SESSION_SECRET);
 }
 
 export function allowLogin(ip: string) {
@@ -23,14 +23,6 @@ export function allowLogin(ip: string) {
   }
   row.count += 1;
   return row.count <= 8;
-}
-
-export function emailsMatch(email: string) {
-  const expected = (process.env.HOST_EMAIL || "").trim().toLowerCase();
-  const given = email.trim().toLowerCase();
-  const left = createHash("sha256").update(expected).digest();
-  const right = createHash("sha256").update(given).digest();
-  return expected.length > 0 && timingSafeEqual(left, right);
 }
 
 export async function passwordMatches(password: string) {
