@@ -10,10 +10,10 @@ type Status = {
 };
 
 const envHelp = [
-  ["HOST_PASSWORD_HASH", "Postavke · Hash lozinke za prijavu", "U Vercelu stoji hash lozinke, ne sama lozinka."],
-  ["SESSION_SECRET", "Postavke · Tajna za prijavnu sesiju", "Tajna kojom se potpisuje prijava. Na produkciji već postoji."],
-  ["DATABASE_URL", "Postavke · Adresa baze sadržaja", "Pojavi se sama kad spojiš besplatnu Neon bazu."],
-  ["BLOB_READ_WRITE_TOKEN", "Postavke · Pristup spremištu fotografija", "Već je spojen na ovom projektu."],
+  ["HOST_PASSWORD_HASH", "Postavke · Lozinka za prijavu", "Lozinka je spremljena u zaštićenom obliku, ne kao običan tekst."],
+  ["SESSION_SECRET", "Postavke · Prijava ostaje spremljena", "Čuva prijavu da ne moraš unositi lozinku na svakoj stranici."],
+  ["DATABASE_URL", "Postavke · Baza sadržaja", "Uključi se sama kad spojiš bazu."],
+  ["BLOB_READ_WRITE_TOKEN", "Postavke · Spremanje fotografija", "Nove fotografije spremaju se ovdje."],
 ];
 
 export default function SettingsPanel() {
@@ -26,6 +26,9 @@ export default function SettingsPanel() {
       .catch(() => undefined);
   }, []);
 
+  const bazaSpojena = status?.source === "postgres" || Boolean(status?.env.DATABASE_URL);
+  const bazaNaslov = !status ? "Baza: …" : bazaSpojena ? "Baza: spojena" : status.source === "file" ? "Baza: spremljena na ovom računalu" : "Baza: nije spojena";
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
@@ -34,18 +37,20 @@ export default function SettingsPanel() {
       </div>
       {status?.notice ? <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm">{status.notice}</p> : null}
       <section className="rounded-2xl border border-stone-200 bg-white p-4">
-        <h2 className="font-semibold">Neon Postgres, besplatni plan</h2>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-stone-600">
-          <li>Otvori Vercel → projekt <strong>villa-luxury-ulika</strong>.</li>
-          <li>Storage → <strong>Create Database</strong> → <strong>Neon</strong>.</li>
-          <li>Odaberi plan <strong>Free</strong>. Kartica nije potrebna.</li>
-          <li>Spoji bazu na Production, Preview i Development.</li>
-          <li>Otvori /admin. Postojeći tekstovi, slike i cijene uvezu se sami. Javna stranica ostaje ista dok nešto ne promijeniš.</li>
-        </ol>
-        <p className="mt-3 text-sm">{status?.env.DATABASE_URL ? "Baza je postavljena u ovom okruženju." : "Baza još nije postavljena u ovom okruženju."}</p>
+        <h2 className="font-semibold">{bazaNaslov}</h2>
+        <p className="mt-1 text-sm leading-relaxed text-stone-500">Besplatno spremište za tekstove, slike i cijene.</p>
+        {bazaSpojena ? null : (
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-stone-600">
+            <li>Otvori projekt <strong>villa-luxury-ulika</strong>.</li>
+            <li>Storage → <strong>Create Database</strong> → <strong>Neon</strong>.</li>
+            <li>Odaberi besplatni plan. Kartica nije potrebna.</li>
+            <li>Spoji bazu na objavu, pretpregled i razvoj.</li>
+            <li>Otvori ovu stranicu ponovno. Postojeći tekstovi, slike i cijene uvezu se sami. Javna stranica ostaje ista dok nešto ne promijeniš.</li>
+          </ol>
+        )}
       </section>
       <section className="rounded-2xl border border-stone-200 bg-white p-4">
-        <h2 className="font-semibold">Varijable</h2>
+        <h2 className="font-semibold">{status?.blob ? "Slike: spremanje radi" : "Slike: spremanje još nije spremno"}</h2>
         <ul className="mt-3 space-y-3">
           {envHelp.map(([key, label, help]) => (
             <li key={key} className="text-sm">
@@ -57,7 +62,6 @@ export default function SettingsPanel() {
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-sm text-stone-500">Blob: {status?.blob ? "spojen" : "nije spojen u ovom okruženju"}.</p>
       </section>
     </div>
   );

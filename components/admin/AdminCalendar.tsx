@@ -209,7 +209,8 @@ export default function AdminCalendar() {
           </div>
         </div>
         {notice ? <p className="notice">{notice}</p> : null}
-        <div className="grid">
+        <div className="day-scroll">
+        <div className="day-grid">
           {WEEKDAYS.map((day) => <div className="dow" key={day}>{day}</div>)}
           {Array.from({ length: offset }, (_, index) => <span key={`empty-${index}`} />)}
           {monthDays.map((day) => {
@@ -244,6 +245,7 @@ export default function AdminCalendar() {
               </button>
             );
           })}
+        </div>
         </div>
       </section>
       <aside className={`inspector${from ? " open" : ""}${detailsOpen ? " expanded" : ""}`} aria-label="Odabrani datumi">

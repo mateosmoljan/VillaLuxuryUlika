@@ -71,7 +71,7 @@ export async function loadStore(): Promise<StoreState> {
         source: "blob",
         writable: false,
         patches: {},
-        notice: "Calendar storage could not be read. Try again in a moment.",
+        notice: "Kalendar se trenutno ne može pročitati. Pokušaj ponovno.",
       };
     }
   }
@@ -80,7 +80,7 @@ export async function loadStore(): Promise<StoreState> {
       source: "builtin",
       writable: false,
       patches: {},
-      notice: "Calendar storage is not configured. Set BLOB_READ_WRITE_TOKEN. The public site keeps the built-in prices.",
+      notice: "Spremanje kalendara još nije uključeno. Cijene na stranici ostaju one ugrađene.",
     };
   }
   try {
@@ -90,14 +90,14 @@ export async function loadStore(): Promise<StoreState> {
       source: "preview-file",
       writable: true,
       patches: parsed.patches || {},
-      notice: "Preview-only file store on this machine. Production ignores it until BLOB_READ_WRITE_TOKEN is set.",
+      notice: "Kalendar je spremljen samo na ovom računalu.",
     };
   } catch {
     return {
       source: "preview-file",
       writable: true,
       patches: {},
-      notice: "Preview-only file store on this machine. Production ignores it until BLOB_READ_WRITE_TOKEN is set.",
+      notice: "Kalendar je spremljen samo na ovom računalu.",
     };
   }
 }
@@ -116,7 +116,7 @@ async function writePatches(patches: CalendarPatches) {
     return;
   }
   if (!previewFileAllowed()) {
-    throw new Error("Calendar storage is not configured.");
+    throw new Error("Spremanje kalendara još nije uključeno.");
   }
   await fs.writeFile(PREVIEW_FILE, body, "utf8");
 }

@@ -97,7 +97,7 @@ export default function MediaManager() {
         },
       ];
     });
-    toast.success("Fotografija je pretvorena u WebP i AVIF.");
+    toast.success("Fotografija je spremljena.");
   }
 
   async function save() {
@@ -121,28 +121,28 @@ export default function MediaManager() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Slike</h1>
-          <p className="text-sm text-stone-500">Povuci za promjenu reda. Nova fotografija se smanji i spremi kao WebP i AVIF.</p>
+          <p className="text-sm text-stone-500">Povuci za promjenu reda. Nova fotografija se smanji i spremi.</p>
         </div>
-        <div className="flex gap-2">
-          <label className="cursor-pointer rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium">
+        <div className="flex flex-wrap gap-2">
+          <label className="inline-flex h-11 cursor-pointer items-center rounded-full border border-stone-300 bg-white px-4 text-sm font-medium">
             Dodaj
             <input type="file" accept="image/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) upload(file); event.target.value = ""; }} />
           </label>
-          <button type="button" onClick={save} disabled={!dirty || pending || !writable} className="rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">
+          <button type="button" onClick={save} disabled={!dirty || pending || !writable} className="inline-flex h-11 items-center rounded-full bg-stone-900 px-4 text-sm font-semibold text-white disabled:opacity-40">
             {pending ? "Spremam…" : "Spremi"}
           </button>
         </div>
       </div>
       {notice ? <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm">{notice}</p> : null}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex max-w-full flex-wrap gap-2">
         {Object.entries(collections).map(([id, label]) => (
-          <button key={id} type="button" onClick={() => setCollection(id)} className={`rounded-full px-3 py-1.5 text-sm ${collection === id ? "bg-stone-900 text-white" : "bg-white ring-1 ring-stone-200"}`}>
+          <button key={id} type="button" onClick={() => setCollection(id)} className={`inline-flex h-11 items-center rounded-full px-3 text-sm ${collection === id ? "bg-stone-900 text-white" : "bg-white ring-1 ring-stone-200"}`}>
             {label}
           </button>
         ))}
-        <div className="ml-auto flex rounded-full border border-stone-300 bg-white p-0.5 text-xs">
+        <div className="flex rounded-full border border-stone-300 bg-white p-0.5 text-xs sm:ml-auto">
           {adminLocales.map((code) => (
-            <button key={code} type="button" onClick={() => setLocale(code)} className={`rounded-full px-3 py-1.5 ${locale === code ? "bg-[var(--accent)] font-semibold" : "text-stone-500"}`}>
+            <button key={code} type="button" onClick={() => setLocale(code)} className={`hit inline-flex h-11 w-11 items-center justify-center rounded-full ${locale === code ? "bg-[var(--accent)] font-semibold" : "text-stone-500"}`}>
               {localeLabels[code]}
             </button>
           ))}
@@ -186,13 +186,13 @@ function SortableCard({
       <div className="space-y-2 p-3">
         <p className="text-sm font-medium text-stone-800">{mediaFieldLabel(item.collection, index)}</p>
         <p className="text-[11px] text-stone-400">Alt tekst · {localeLabels[locale]}</p>
-        <input value={alt} onChange={(event) => onAlt(event.target.value)} aria-label={`${mediaFieldLabel(item.collection, index)}, alt tekst ${localeLabels[locale]}`} className="h-10 w-full rounded-xl border border-stone-200 px-3 text-sm" />
+        <input value={alt} onChange={(event) => onAlt(event.target.value)} aria-label={`${mediaFieldLabel(item.collection, index)}, alt tekst ${localeLabels[locale]}`} className="h-11 w-full max-w-full rounded-xl border border-stone-200 px-3 text-sm" />
         <div className="flex gap-2 text-sm">
-          <label className="cursor-pointer rounded-full border border-stone-300 px-3 py-1.5">
+          <label className="inline-flex h-11 cursor-pointer items-center rounded-full border border-stone-300 px-3">
             Zamijeni
             <input type="file" accept="image/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) onReplace(file); event.target.value = ""; }} />
           </label>
-          <button type="button" onClick={onDelete} className="rounded-full px-3 py-1.5 text-red-700">
+          <button type="button" onClick={onDelete} className="inline-flex h-11 items-center rounded-full px-3 text-red-700">
             Obriši
           </button>
         </div>

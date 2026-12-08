@@ -6,9 +6,16 @@
   text-decoration: none;
 }
 
+.dash .hit {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+}
+
 .admin {
   min-height: 100vh;
   margin: 0;
+  overflow-x: clip;
   background: #fff;
   color: #222222;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -75,8 +82,8 @@
 }
 
 .admin .icon {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: 1px solid #dddddd;
   border-radius: 999px;
   background: #fff;
@@ -87,7 +94,7 @@
 
 .admin .today,
 .admin .logout {
-  height: 36px;
+  min-height: 44px;
   border: 1px solid #dddddd;
   border-radius: 999px;
   background: #fff;
@@ -97,10 +104,16 @@
   font-weight: 600;
 }
 
-.admin .grid {
+.admin .day-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.admin .day-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(7, minmax(44px, 1fr));
+  gap: 4px;
+  min-width: 332px;
 }
 
 .admin .dow {
@@ -118,6 +131,7 @@
 
 .admin .cell {
   position: relative;
+  overflow: hidden;
   min-height: 84px;
   border: 1px solid #ebebeb;
   border-radius: 12px;
@@ -282,6 +296,7 @@
 
 .admin .expand-toggle {
   display: none;
+  min-height: 44px;
   order: 5;
   border: 0;
   background: transparent;
@@ -374,6 +389,7 @@
 
 .admin .cancel {
   width: 100%;
+  min-height: 44px;
   margin-top: 8px;
   border: 0;
   background: transparent;
@@ -418,6 +434,13 @@
   border-radius: 16px;
 }
 
+@media (max-width: 480px) {
+  .admin .login {
+    margin: 16px;
+    padding: 20px;
+  }
+}
+
 .admin .login h1 {
   margin-bottom: 12px;
   text-align: left;
@@ -453,10 +476,16 @@
   }
 
   .admin .topbar,
-  .admin .top-actions {
+  .admin .top-actions,
+  .admin .month-nav {
     align-items: flex-start;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .admin .topbar,
+  .admin .top-actions {
+    flex-direction: column;
   }
 
   .admin .topbar {
@@ -470,7 +499,7 @@
   }
 
   .admin .cell {
-    min-height: 44px;
+    min-height: 64px;
     padding: 4px 2px 2px;
     border-radius: 10px;
     text-align: center;
@@ -481,7 +510,10 @@
   }
 
   .admin .cell .price {
-    display: none;
+    margin-top: 4px;
+    font-size: 10px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
   }
 
   .admin .inspector {
@@ -539,7 +571,7 @@
 
   .admin .segment button,
   .admin .save {
-    height: 36px;
+    height: 44px;
   }
 
   .admin .save {

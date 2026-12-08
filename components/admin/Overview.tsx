@@ -37,25 +37,43 @@ export default function Overview() {
         </p>
       </div>
       {status?.notice ? <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{status.notice}</p> : null}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {cards.map((card) => (
-          <Link key={card.title} href={card.href} className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-            <p className="text-sm text-stone-500">{card.title}</p>
-            <p className="mt-2 text-3xl font-semibold">{card.value}</p>
-            <p className="mt-1 text-xs text-stone-400">{card.note}</p>
+          <Link key={card.title} href={card.href} className="min-h-11 min-w-0 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+            <p className="text-sm leading-snug text-stone-500">{card.title}</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums">{card.value}</p>
+            <p className="mt-1 text-sm leading-snug text-stone-500">{card.note}</p>
           </Link>
         ))}
       </div>
-      <div className="grid gap-3 md:grid-cols-2">
-        <div className="rounded-2xl border border-stone-200 bg-white p-4">
-          <p className="text-sm font-medium">Baza</p>
-          <p className="mt-1 text-sm text-stone-500">{status?.source === "postgres" ? "Neon Postgres je spojen." : status?.source === "file" ? "Lokalna datoteka (samo ovaj računalni razvoj)." : "Neon još nije spojen. Upute su u Postavkama."}</p>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="min-w-0 rounded-2xl border border-stone-200 bg-white p-4">
+          <p className="text-base font-medium">{bazaLine(status)}</p>
+          <p className="mt-1 text-sm leading-relaxed text-stone-500">{bazaHint(status)}</p>
         </div>
-        <div className="rounded-2xl border border-stone-200 bg-white p-4">
-          <p className="text-sm font-medium">Fotografije</p>
-          <p className="mt-1 text-sm text-stone-500">{status?.blob ? "Vercel Blob je spojen. Novi uploadi idu tamo, u WebP i AVIF." : "Blob token nije vidljiv u ovom okruženju."}</p>
+        <div className="min-w-0 rounded-2xl border border-stone-200 bg-white p-4">
+          <p className="text-base font-medium">{slikeLine(status)}</p>
+          <p className="mt-1 text-sm leading-relaxed text-stone-500">Nove fotografije spremaju se i smanjuju same.</p>
         </div>
       </div>
     </div>
   );
+}
+
+function bazaLine(status: Status | null) {
+  if (!status) return "Baza: …";
+  if (status.source === "postgres") return "Baza: spojena";
+  if (status.source === "file") return "Baza: spremljena na ovom računalu";
+  return "Baza: nije spojena";
+}
+
+function bazaHint(status: Status | null) {
+  if (!status || status.source === "none") return "Stranica i dalje prikazuje postojeći sadržaj. Upute su u Postavkama.";
+  if (status.source === "file") return "Na objavljenoj stranici treba spojiti bazu. Upute su u Postavkama.";
+  return "Tekstovi, slike i cijene spremaju se ovdje.";
+}
+
+function slikeLine(status: Status | null) {
+  if (!status) return "Slike: …";
+  return status.blob ? "Slike: spremanje radi" : "Slike: spremanje još nije spremno";
 }

@@ -68,7 +68,7 @@ export async function getContentStore(): Promise<ContentStore> {
     source: "none",
     writable: false,
     notice:
-      "Baza nije spojena. Javna stranica koristi ugrađene tekstove, slike i cijene. U Vercelu otvori Storage → Create Database → Neon → plan Free i spoji bazu na ovaj projekt.",
+      "Baza: nije spojena. Stranica i dalje prikazuje postojeći sadržaj. Upute su u Postavkama.",
     readTexts: async () => [],
     writeTexts: reject,
     deleteTexts: reject,
@@ -291,7 +291,7 @@ function fileStore(): ContentStore {
   return {
     source: "file",
     writable: true,
-    notice: "Lokalna datoteka za razvoj. Na Vercelu se koristi Neon.",
+    notice: "Baza: spremljena na ovom računalu. Na objavljenoj stranici treba spojiti bazu.",
     readTexts: () => readFile().then((data) => data.texts),
     writeTexts: (rows) => updateFile((data) => ({ ...data, texts: mergeBy(data.texts, rows, (row) => row.key) })),
     deleteTexts: (keys) => updateFile((data) => ({ ...data, texts: data.texts.filter((row) => !keys.includes(row.key)) })),

@@ -34,7 +34,7 @@ export async function saveImage(file: Buffer) {
   }
 
   if (process.env.VERCEL) {
-    throw new Error("BLOB_READ_WRITE_TOKEN nije postavljen. Spoji Vercel Blob na projekt.");
+    throw new Error("Slike: spremanje još nije spremno.");
   }
 
   const dir = path.join(process.cwd(), "public", "uploads");

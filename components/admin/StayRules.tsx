@@ -71,17 +71,17 @@ export default function StayRules() {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <section className="rounded-2xl border border-stone-200 bg-white p-4">
         <h2 className="font-semibold">Minimalni boravak</h2>
         <p className="mt-1 text-sm text-stone-500">Zima 3 noći, Nova godina i Uskrs 4, 8.5.–4.6. 4, 5.6.–10.9. 7, 11.9.–1.10. 4. Datumi su oni koji su sada na stranici.</p>
         <div className="mt-3 space-y-2">
           {rules.map((rule) => (
-            <label key={rule.id} className="flex items-center justify-between gap-3 text-sm">
-              <span>
+            <label key={rule.id} className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <span className="min-w-0 leading-snug">
                 Vila · Minimalni boravak · {rule.label}
                 {rule.kind === "window" ? null : (
-                  <span className="block text-[11px] font-normal text-stone-400">
+                  <span className="block text-xs font-normal text-stone-400">
                     {rule.kind === "easter" ? "Veliki četvrtak do Uskrsnog ponedjeljka" : "Ostatak godine, uključujući zimu"}
                   </span>
                 )}
@@ -90,42 +90,46 @@ export default function StayRules() {
                 inputMode="numeric"
                 value={rule.nights}
                 onChange={(event) => setRules((current) => current.map((item) => item.id === rule.id ? { ...item, nights: Number(event.target.value) || 1 } : item))}
-                className="h-10 w-20 shrink-0 rounded-xl border border-stone-200 px-2 text-center"
+                className="h-11 w-full shrink-0 rounded-xl border border-stone-200 px-2 text-center sm:w-20"
               />
             </label>
           ))}
         </div>
-        <button type="button" disabled={!writable} onClick={() => saveRules()} className="mt-3 rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">
+        <button type="button" disabled={!writable} onClick={() => saveRules()} className="mt-3 inline-flex h-11 items-center rounded-full bg-stone-900 px-4 text-sm font-semibold text-white disabled:opacity-40">
           Spremi pravila
         </button>
       </section>
       <section className="rounded-2xl border border-stone-200 bg-white p-4">
         <h2 className="font-semibold">Sezona</h2>
         <p className="mt-1 text-sm text-stone-500">Postavi istu noćnu cijenu za cijeli raspon. Pojedinačne dane i dalje mijenjaš na kalendaru.</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-stone-800">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className="block min-w-0 text-sm font-medium text-stone-800">
             Vila · Sezona · Naziv
-            <input value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-10 w-full rounded-xl border border-stone-200 px-3 text-sm font-normal" />
+            <input value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-11 w-full max-w-full rounded-xl border border-stone-200 px-3 text-sm font-normal" />
           </label>
-          <label className="block text-sm font-medium text-stone-800">
+          <label className="block min-w-0 text-sm font-medium text-stone-800">
             Vila · Sezona · Cijena po noći (€)
-            <input value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" className="mt-1 h-10 w-full rounded-xl border border-stone-200 px-3 text-sm font-normal" />
+            <input value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" className="mt-1 h-11 w-full max-w-full rounded-xl border border-stone-200 px-3 text-sm font-normal" />
           </label>
-          <label className="block text-sm font-medium text-stone-800">
+          <label className="block min-w-0 text-sm font-medium text-stone-800">
             Vila · Sezona · Prvi dan
-            <input type="date" value={start} onChange={(event) => setStart(event.target.value)} className="mt-1 h-10 w-full rounded-xl border border-stone-200 px-3 text-sm font-normal" />
+            <input type="date" value={start} onChange={(event) => setStart(event.target.value)} className="mt-1 h-11 w-full max-w-full rounded-xl border border-stone-200 px-3 text-sm font-normal" />
           </label>
-          <label className="block text-sm font-medium text-stone-800">
+          <label className="block min-w-0 text-sm font-medium text-stone-800">
             Vila · Sezona · Zadnji dan
-            <input type="date" value={end} onChange={(event) => setEnd(event.target.value)} className="mt-1 h-10 w-full rounded-xl border border-stone-200 px-3 text-sm font-normal" />
+            <input type="date" value={end} onChange={(event) => setEnd(event.target.value)} className="mt-1 h-11 w-full max-w-full rounded-xl border border-stone-200 px-3 text-sm font-normal" />
           </label>
         </div>
-        <button type="button" disabled={!writable} onClick={applySeason} className="mt-3 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-stone-950 disabled:opacity-40">
+        <button type="button" disabled={!writable} onClick={applySeason} className="mt-3 inline-flex h-11 items-center rounded-full bg-[var(--accent)] px-4 text-sm font-semibold text-stone-950 disabled:opacity-40">
           Primijeni sezonu
         </button>
-        <ul className="mt-4 space-y-1 text-sm text-stone-600">
+        <ul className="mt-4 space-y-2 text-sm text-stone-600">
           {seasons.map((season) => (
-            <li key={season.id}>{season.name}: {season.start} – {season.end}, {season.price} €</li>
+            <li key={season.id} className="break-words rounded-xl bg-stone-50 px-3 py-2">
+              <span className="font-medium text-stone-800">{season.name}</span>
+              <span className="mt-0.5 block">{season.start} – {season.end}</span>
+              <span className="block">{season.price} € po noći</span>
+            </li>
           ))}
         </ul>
       </section>

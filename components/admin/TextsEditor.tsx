@@ -94,23 +94,23 @@ export default function TextsEditor() {
           <h1 className="text-2xl font-semibold tracking-tight">Tekstovi</h1>
           <p className="text-sm text-stone-500">Svaki blok na hrvatskom, engleskom, njemačkom i talijanskom.</p>
         </div>
-        <button type="button" onClick={save} disabled={!dirty.length || pending || !writable} className="rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">
+        <button type="button" onClick={save} disabled={!dirty.length || pending || !writable} className="inline-flex h-11 items-center rounded-full bg-stone-900 px-4 text-sm font-semibold text-white disabled:opacity-40">
           {pending ? "Spremam…" : `Spremi${dirty.length ? ` (${dirty.length})` : ""}`}
         </button>
       </div>
       {notice ? <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm">{notice}</p> : null}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex max-w-full gap-2 overflow-x-auto pb-1">
         {pages.map((item) => (
-          <button key={item} type="button" onClick={() => setPage(item)} className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${item === page ? "bg-stone-900 text-white" : "bg-white text-stone-600 ring-1 ring-stone-200"}`}>
+          <button key={item} type="button" onClick={() => setPage(item)} className={`inline-flex h-11 shrink-0 items-center rounded-full px-3 text-sm ${item === page ? "bg-stone-900 text-white" : "bg-white text-stone-600 ring-1 ring-stone-200"}`}>
             {item}
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Pretraži tekst" className="h-10 min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3 text-sm" />
+      <div className="flex max-w-full flex-wrap items-center gap-2">
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Pretraži tekst" className="h-11 min-w-0 w-full flex-1 rounded-xl border border-stone-300 bg-white px-3 text-sm sm:w-auto" />
         <div className="flex rounded-full border border-stone-300 bg-white p-0.5 text-xs">
           {adminLocales.map((code) => (
-            <button key={code} type="button" onClick={() => setLocale(code)} className={`rounded-full px-3 py-1.5 ${locale === code ? "bg-[var(--accent)] font-semibold text-stone-950" : "text-stone-500"}`}>
+            <button key={code} type="button" onClick={() => setLocale(code)} className={`hit inline-flex h-11 w-11 items-center justify-center rounded-full ${locale === code ? "bg-[var(--accent)] font-semibold text-stone-950" : "text-stone-500"}`}>
               {localeLabels[code]}
             </button>
           ))}
@@ -128,7 +128,7 @@ export default function TextsEditor() {
                   value={entry[locale]}
                   onChange={(event) => update(entry.key, event.target.value)}
                   rows={Math.min(10, Math.max(2, Math.ceil(entry[locale].length / 90)))}
-                  className="w-full resize-y rounded-xl border border-stone-200 px-3 py-2 text-sm leading-relaxed"
+                  className="w-full max-w-full resize-y rounded-xl border border-stone-200 px-3 py-2 text-sm leading-relaxed"
                 />
               </label>
             ))}

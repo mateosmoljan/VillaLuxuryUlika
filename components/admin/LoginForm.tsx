@@ -21,7 +21,7 @@ export default function LoginForm({ configured }: { configured: boolean }) {
     });
     setPending(false);
     if (response.status === 503) {
-      setError("Prijava još nije postavljena u Vercelu.");
+      setError("Prijava još nije postavljena.");
       return;
     }
     if (response.status === 429) {
