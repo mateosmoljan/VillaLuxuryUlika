@@ -4,6 +4,7 @@ import de from "@/messages/de.json";
 import it from "@/messages/it.json";
 import type { AdminLocale } from "@/lib/admin/brand";
 import { extraMessages } from "@/lib/content/extra";
+import { planTextKeyMigration } from "@/lib/content/keyMigration";
 import { applyOverrides, buildCatalog, type LocaleCode, type TextEntry } from "@/lib/content/tree";
 import { getContentStore } from "@/lib/db/store";
 
@@ -47,11 +48,25 @@ async function loadOverrides() {
   return overrides;
 }
 
+async function migratedRows(store: Awaited<ReturnType<typeof getContentStore>>) {
+  const rows = await store.readTexts();
+  const plan = planTextKeyMigration(rows, staticCatalog());
+  if (!plan.remove.length) return rows;
+  if (store.writable) {
+    if (plan.upserts.length) await store.writeTexts(plan.upserts);
+    await store.deleteTexts(plan.remove);
+  }
+  const removed = new Set(plan.remove);
+  const kept = new Map(rows.filter((row) => !removed.has(row.key)).map((row) => [row.key, row]));
+  plan.upserts.forEach((row) => kept.set(row.key, row));
+  return Array.from(kept.values());
+}
+
 async function readOverrides() {
   try {
     const store = await getContentStore();
     if (store.source === "none") return null;
-    const rows = await store.readTexts();
+    const rows = await migratedRows(store);
     if (!rows.length) return null;
     const overrides: Record<string, Record<LocaleCode, string>> = {};
     rows.forEach((row) => {

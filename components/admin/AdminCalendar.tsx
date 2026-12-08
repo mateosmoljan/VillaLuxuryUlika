@@ -280,16 +280,16 @@ export default function AdminCalendar() {
             </button>
             <div className="details">
               <label>
-                Bilješka
+                Vila · Kalendar · Bilješka uz odabrane dane
                 <input value={note} onChange={(event) => setNote(event.target.value)} />
               </label>
               <label>
-                Cijena €
+                Vila · Kalendar · Cijena po noći (€)
                 <input inputMode="decimal" value={price} onChange={(event) => setPrice(event.target.value)} />
               </label>
               <label>
-                Min. noći
-                <input value={minNights} placeholder="zadano" onChange={(event) => setMinNights(event.target.value)} />
+                Vila · Kalendar · Minimalno noći za ovaj dan
+                <input value={minNights} placeholder="pravilo sezone" onChange={(event) => setMinNights(event.target.value)} />
               </label>
             </div>
             <button type="button" className="cancel" onClick={clearSelection}>Odustani</button>

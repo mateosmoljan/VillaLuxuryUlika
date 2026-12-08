@@ -13,6 +13,7 @@ export type ContentStore = {
   notice: string;
   readTexts: () => Promise<TextRow[]>;
   writeTexts: (rows: TextRow[]) => Promise<void>;
+  deleteTexts: (keys: string[]) => Promise<void>;
   readMedia: (collection?: string) => Promise<MediaRow[]>;
   writeMedia: (collection: string, rows: MediaRow[]) => Promise<void>;
   readDays: () => Promise<DayRow[]>;
@@ -70,6 +71,7 @@ export async function getContentStore(): Promise<ContentStore> {
       "Baza nije spojena. Javna stranica koristi ugrađene tekstove, slike i cijene. U Vercelu otvori Storage → Create Database → Neon → plan Free i spoji bazu na ovaj projekt.",
     readTexts: async () => [],
     writeTexts: reject,
+    deleteTexts: reject,
     readMedia: async () => [],
     writeMedia: reject,
     readDays: async () => [],
@@ -183,6 +185,10 @@ function postgresStore(): ContentStore {
         `;
       }
     },
+    deleteTexts: async (keys) => {
+      await ensureSchema();
+      for (const key of keys) await client`DELETE FROM content_texts WHERE key = ${key}`;
+    },
     readMedia: async (collection) => {
       await ensureSchema();
       const rows = collection
@@ -288,6 +294,7 @@ function fileStore(): ContentStore {
     notice: "Lokalna datoteka za razvoj. Na Vercelu se koristi Neon.",
     readTexts: () => readFile().then((data) => data.texts),
     writeTexts: (rows) => updateFile((data) => ({ ...data, texts: mergeBy(data.texts, rows, (row) => row.key) })),
+    deleteTexts: (keys) => updateFile((data) => ({ ...data, texts: data.texts.filter((row) => !keys.includes(row.key)) })),
     readMedia: async (collection) => {
       const data = await readFile();
       return collection ? data.media.filter((row) => row.collection === collection) : data.media;

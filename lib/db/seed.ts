@@ -3,6 +3,7 @@ import { staticCatalog } from "@/lib/content/messages";
 import { allMediaSeeds } from "@/lib/media/catalog";
 import { builtinStayRules } from "@/lib/minStay";
 import type { DayRow, MediaRow, RuleRow, TextRow } from "@/lib/db/types";
+import { planTextKeyMigration } from "@/lib/content/keyMigration";
 import type { ContentStore } from "@/lib/db/store";
 
 const windowLabels: Record<string, string> = {
@@ -72,6 +73,12 @@ export function seedRules(): RuleRow[] {
 
 export async function ensureSeeded(store: ContentStore) {
   if (!store.writable) return;
+  const existing = await store.readTexts();
+  const plan = planTextKeyMigration(existing, staticCatalog());
+  if (plan.remove.length) {
+    if (plan.upserts.length) await store.writeTexts(plan.upserts);
+    await store.deleteTexts(plan.remove);
+  }
   const [texts, media, days, rules] = await Promise.all([
     store.readTexts(),
     store.readMedia(),

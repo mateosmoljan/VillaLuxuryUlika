@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { applyOverrides, flattenStrings } from "./tree.ts";
+import { applyOverrides, flattenStrings } from "./flatten.ts";
 
 describe("content tree", () => {
   it("flattens nested copy and writes a string back", () => {

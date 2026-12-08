@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { adminLocales, localeLabels, type AdminLocale } from "@/lib/admin/brand";
+import { pageOrder } from "@/lib/content/fieldLabels";
 import { useUnsaved } from "@/components/admin/useUnsaved";
 
 type Entry = {
@@ -10,6 +11,7 @@ type Entry = {
   page: string;
   section: string;
   label: string;
+  order: number;
   hr: string;
   en: string;
   de: string;
@@ -39,7 +41,14 @@ export default function TextsEditor() {
       .catch(() => toast.error("Tekstovi se nisu učitali."));
   }, []);
 
-  const pages = useMemo(() => Array.from(new Set(entries.map((entry) => entry.page))), [entries]);
+  const pages = useMemo(() => {
+    const present = new Set(entries.map((entry) => entry.page));
+    const ordered = pageOrder.filter((item) => present.has(item));
+    present.forEach((item) => {
+      if (!ordered.includes(item)) ordered.push(item);
+    });
+    return ordered;
+  }, [entries]);
   const dirty = entries.filter((entry) => {
     const base = saved[entry.key];
     return base && adminLocales.some((code) => entry[code] !== base[code]);
@@ -52,7 +61,11 @@ export default function TextsEditor() {
     const haystack = `${entry.label} ${entry.key} ${entry.hr} ${entry.en} ${entry.de} ${entry.it}`.toLowerCase();
     return haystack.includes(query.trim().toLowerCase());
   });
-  const sections = Array.from(new Set(visible.map((entry) => entry.section)));
+  const orderedVisible = visible.slice().sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, "hr"));
+  const sections = orderedVisible.reduce<string[]>((list, entry) => {
+    if (!list.includes(entry.section)) list.push(entry.section);
+    return list;
+  }, []);
 
   function update(key: string, value: string) {
     setEntries((current) => current.map((entry) => (entry.key === key ? { ...entry, [locale]: value } : entry)));
@@ -106,11 +119,12 @@ export default function TextsEditor() {
       {sections.map((section) => (
         <section key={section} className="space-y-3">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-400">{section}</h2>
-          {visible
+          {orderedVisible
             .filter((entry) => entry.section === section)
             .map((entry) => (
               <label key={entry.key} className="block rounded-2xl border border-stone-200 bg-white p-3">
-                <span className="mb-2 block text-sm font-medium text-stone-700">{entry.label}</span>
+                <span className="block text-sm font-medium text-stone-800">{entry.label}</span>
+                <span className="mb-2 block text-[11px] font-normal text-stone-400">{entry.key}</span>
                 <textarea
                   value={entry[locale]}
                   onChange={(event) => update(entry.key, event.target.value)}

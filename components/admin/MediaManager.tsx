@@ -15,6 +15,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { adminLocales, localeLabels, type AdminLocale } from "@/lib/admin/brand";
 import { useUnsaved } from "@/components/admin/useUnsaved";
 import type { MediaRow } from "@/lib/db/types";
+import { mediaFieldLabel } from "@/lib/content/fieldLabels";
 
 type Payload = {
   writable: boolean;
@@ -150,8 +151,8 @@ export default function MediaManager() {
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={items.map((item) => item.id)} strategy={rectSortingStrategy}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {items.map((item) => (
-              <SortableCard key={item.id} item={item} locale={locale} onAlt={(value) => setAlt(item.id, value)} onReplace={(file) => upload(file, item.id)} onDelete={() => setItems((current) => current.filter((row) => row.id !== item.id))} />
+            {items.map((item, index) => (
+              <SortableCard key={item.id} item={item} index={index} locale={locale} onAlt={(value) => setAlt(item.id, value)} onReplace={(file) => upload(file, item.id)} onDelete={() => setItems((current) => current.filter((row) => row.id !== item.id))} />
             ))}
           </div>
         </SortableContext>
@@ -162,12 +163,14 @@ export default function MediaManager() {
 
 function SortableCard({
   item,
+  index,
   locale,
   onAlt,
   onReplace,
   onDelete,
 }: {
   item: MediaRow;
+  index: number;
   locale: AdminLocale;
   onAlt: (value: string) => void;
   onReplace: (file: File) => void;
@@ -181,7 +184,9 @@ function SortableCard({
         <img src={item.src} alt="" className="h-40 w-full object-cover" />
       </button>
       <div className="space-y-2 p-3">
-        <input value={alt} onChange={(event) => onAlt(event.target.value)} placeholder={`Alt tekst (${localeLabels[locale]})`} className="h-10 w-full rounded-xl border border-stone-200 px-3 text-sm" />
+        <p className="text-sm font-medium text-stone-800">{mediaFieldLabel(item.collection, index)}</p>
+        <p className="text-[11px] text-stone-400">Alt tekst · {localeLabels[locale]} · {item.id}</p>
+        <input value={alt} onChange={(event) => onAlt(event.target.value)} aria-label={`${mediaFieldLabel(item.collection, index)}, alt tekst ${localeLabels[locale]}`} className="h-10 w-full rounded-xl border border-stone-200 px-3 text-sm" />
         <div className="flex gap-2 text-sm">
           <label className="cursor-pointer rounded-full border border-stone-300 px-3 py-1.5">
             Zamijeni

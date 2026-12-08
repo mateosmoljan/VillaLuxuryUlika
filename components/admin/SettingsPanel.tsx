@@ -10,10 +10,10 @@ type Status = {
 };
 
 const envHelp = [
-  ["HOST_PASSWORD_HASH", "bcrypt hash lozinke, ne sama lozinka. Naredba ispiše samo hash: node -e \"console.log(require('bcryptjs').hashSync(process.argv[1], 12))\" -- zamijeni-ovaj-tekst"],
-  ["SESSION_SECRET", "Duga slučajna tajna za potpis kolačića. Na Productionu već postoji."],
-  ["DATABASE_URL", "Neon je postavlja sam kad spojiš besplatnu bazu."],
-  ["BLOB_READ_WRITE_TOKEN", "Vercel Blob. Na ovom projektu je već spojen."],
+  ["HOST_PASSWORD_HASH", "Postavke · Hash lozinke za prijavu", "Bcrypt hash, ne sama lozinka. Naredba ispiše samo hash: node -e \"console.log(require('bcryptjs').hashSync(process.argv[1], 12))\" -- zamijeni-ovaj-tekst"],
+  ["SESSION_SECRET", "Postavke · Tajna za prijavnu sesiju", "Duga slučajna tajna za potpis kolačića. Na Productionu već postoji."],
+  ["DATABASE_URL", "Postavke · Adresa baze sadržaja", "Neon je postavlja sam kad spojiš besplatnu bazu."],
+  ["BLOB_READ_WRITE_TOKEN", "Postavke · Pristup spremištu fotografija", "Vercel Blob. Na ovom projektu je već spojen."],
 ];
 
 export default function SettingsPanel() {
@@ -47,12 +47,13 @@ export default function SettingsPanel() {
       <section className="rounded-2xl border border-stone-200 bg-white p-4">
         <h2 className="font-semibold">Varijable</h2>
         <ul className="mt-3 space-y-3">
-          {envHelp.map(([key, help]) => (
+          {envHelp.map(([key, label, help]) => (
             <li key={key} className="text-sm">
-              <p className="font-medium">
-                <code>{key}</code>{" "}
+              <p className="font-medium text-stone-800">
+                {label}{" "}
                 <span className={status?.env[key] ? "text-emerald-700" : "text-stone-400"}>{status?.env[key] ? "postavljeno" : "nije postavljeno ovdje"}</span>
               </p>
+              <p className="text-[11px] text-stone-400">{key}</p>
               <p className="text-stone-500">{help}</p>
             </li>
           ))}

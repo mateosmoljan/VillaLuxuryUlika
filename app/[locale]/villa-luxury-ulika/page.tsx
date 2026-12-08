@@ -20,7 +20,7 @@ import { useLocale, useMessages } from "next-intl";
 import React, { useEffect, useState } from "react";
 import Markdown from "react-markdown";
 
-function VillaPanorama() {
+function VillaPage() {
   const [showFeatures, setShowFeatures] = useState<boolean>(false);
   const localeActive = useLocale();
   const buttons = (useMessages() as any).Buttons;
@@ -193,4 +193,4 @@ function VillaPanorama() {
   );
 }
 
-export default VillaPanorama;
+export default VillaPage;
