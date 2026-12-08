@@ -6,7 +6,14 @@ import Navbar from "@/components/Navigation/Navbar";
 import Footer from "@/components/Footer/Footer";
 import GoogleAnalytics from "@/components/GoogleAnalytics/GoogleAnalitics";
 import JsonLd from "@/components/site/JsonLd";
+import CalendarLive from "@/components/site/CalendarLive";
+import PackBridge from "@/components/site/PackBridge";
 import { siteUrl } from "@/lib/seo";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
+import { enterPack } from "@/lib/content/requestPack.server";
+
+export const revalidate = 60;
 
 const arbutus = Arbutus_Slab({
   subsets: ["latin"],
@@ -74,23 +81,29 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
   params: { locale },
 }: {
   children: React.ReactNode;
   params: { locale: string };
 }) {
+  const messages = await getMessages();
+  enterPack(messages);
   return (
     <html lang={locale}>
       <GoogleAnalytics />
       <body
         className={`${poppins.variable} font-poppins ${arbutus.variable} font-arbutus`}
       >
-        <JsonLd />
-        <Navbar />
-        {children}
-        <Footer />
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <PackBridge messages={messages}>
+            <JsonLd />
+            <Navbar />
+            <CalendarLive>{children}</CalendarLive>
+            <Footer />
+          </PackBridge>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

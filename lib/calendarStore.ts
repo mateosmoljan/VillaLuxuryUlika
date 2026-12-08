@@ -1,13 +1,17 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { BlobNotFoundError, head, put } from "@vercel/blob";
-import { clearRange, patchRange, type CalendarPatches, type DayPatch } from "@/lib/calendarData";
+import { clearRange, eachDate, patchRange, type CalendarPatches, type DayPatch } from "@/lib/calendarData";
+import { daysToPatches } from "@/lib/calendar/public";
+import { dailyPrices } from "@/lib/dailyPrices";
+import type { DayRow } from "@/lib/db/types";
+import { getContentStore } from "@/lib/db/store";
 
 const BLOB_PATH = "ulika-calendar.json";
 const PREVIEW_FILE = path.join("/tmp", "ulika-admin-calendar.json");
 
 export type StoreState = {
-  source: "builtin" | "blob" | "preview-file";
+  source: "builtin" | "blob" | "preview-file" | "postgres" | "file";
   writable: boolean;
   patches: CalendarPatches;
   notice: string;
@@ -22,6 +26,20 @@ function previewFileAllowed() {
 }
 
 export async function loadStore(): Promise<StoreState> {
+  try {
+    const store = await getContentStore();
+    if (store.source !== "none") {
+      const days = await store.readDays();
+      return {
+        source: store.source === "postgres" ? "postgres" : "file",
+        writable: store.writable,
+        patches: daysToPatches(days),
+        notice: store.notice,
+      };
+    }
+  } catch {
+    /* fall through to the previous blob file */
+  }
   if (blobToken()) {
     try {
       const meta = await head(BLOB_PATH, { token: blobToken() });
@@ -53,7 +71,7 @@ export async function loadStore(): Promise<StoreState> {
         source: "blob",
         writable: false,
         patches: {},
-        notice: "Calendar storage could not be read. Try again in a moment.",
+        notice: "Kalendar se trenutno ne može pročitati. Pokušaj ponovno.",
       };
     }
   }
@@ -62,7 +80,7 @@ export async function loadStore(): Promise<StoreState> {
       source: "builtin",
       writable: false,
       patches: {},
-      notice: "Calendar storage is not configured. Set BLOB_READ_WRITE_TOKEN. The public site keeps the built-in prices.",
+      notice: "Spremanje kalendara još nije uključeno. Cijene na stranici ostaju one ugrađene.",
     };
   }
   try {
@@ -72,14 +90,14 @@ export async function loadStore(): Promise<StoreState> {
       source: "preview-file",
       writable: true,
       patches: parsed.patches || {},
-      notice: "Preview-only file store on this machine. Production ignores it until BLOB_READ_WRITE_TOKEN is set.",
+      notice: "Kalendar je spremljen samo na ovom računalu.",
     };
   } catch {
     return {
       source: "preview-file",
       writable: true,
       patches: {},
-      notice: "Preview-only file store on this machine. Production ignores it until BLOB_READ_WRITE_TOKEN is set.",
+      notice: "Kalendar je spremljen samo na ovom računalu.",
     };
   }
 }
@@ -98,16 +116,34 @@ async function writePatches(patches: CalendarPatches) {
     return;
   }
   if (!previewFileAllowed()) {
-    throw new Error("Calendar storage is not configured.");
+    throw new Error("Spremanje kalendara još nije uključeno.");
   }
   await fs.writeFile(PREVIEW_FILE, body, "utf8");
+}
+
+function rowForDate(date: string, patch: DayPatch | undefined): DayRow {
+  const base = date in dailyPrices ? dailyPrices[date] : null;
+  return {
+    date,
+    price: patch && "price" in patch ? patch.price ?? null : base,
+    closed: Boolean(patch?.closed),
+    minNights: patch?.minNights ?? null,
+    note: patch?.note || "",
+  };
+}
+
+async function writeContent(from: string, to: string, patches: CalendarPatches) {
+  const store = await getContentStore();
+  if (!store.writable) throw new Error(store.notice || "Spremanje nije dostupno.");
+  await store.writeDays(eachDate(from, to).map((date) => rowForDate(date, patches[date])));
 }
 
 export async function updateRange(from: string, to: string, patch: DayPatch) {
   const current = await loadStore();
   if (!current.writable) throw new Error(current.notice);
   const patches = patchRange(current.patches, from, to, patch);
-  await writePatches(patches);
+  if (current.source === "postgres" || current.source === "file") await writeContent(from, to, patches);
+  else await writePatches(patches);
   return patches;
 }
 
@@ -115,6 +151,7 @@ export async function resetRange(from: string, to: string) {
   const current = await loadStore();
   if (!current.writable) throw new Error(current.notice);
   const patches = clearRange(current.patches, from, to);
-  await writePatches(patches);
+  if (current.source === "postgres" || current.source === "file") await writeContent(from, to, patches);
+  else await writePatches(patches);
   return patches;
 }

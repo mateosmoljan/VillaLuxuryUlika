@@ -1,11 +1,12 @@
 "use client";
 import { getAboutData } from "@/lib/About";
-import { useLocale } from "next-intl";
+import { useLocale, useMessages } from "next-intl";
 import { useState } from "react";
 import Markdown from "react-markdown";
 
 function Description() {
   const localeActive = useLocale();
+  const extras = (useMessages() as any).HostExtras;
   const AboutData = getAboutData(localeActive);
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const handleToggle = () => {
@@ -25,7 +26,7 @@ function Description() {
           onClick={handleToggle}
           className="underline text-black cursor-pointer"
         >
-          {isExpanded ? "Read Less" : "Read More"}
+          {isExpanded ? extras.read_less : extras.read_more}
         </span>
       </div>
     </div>

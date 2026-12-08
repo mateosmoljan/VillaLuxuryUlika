@@ -133,6 +133,7 @@ export const Features: features[] = featureIcons.map((icon) => ({
   icon_alt: "",
 }));
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -183,17 +184,8 @@ export const FeaturesDataIT: DataObject = {
   ),
 };
 
-export const getFeaturesData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return FeaturesDataEn;
-    case "de":
-      return FeaturesDataDE;
-    case "hr":
-      return FeaturesDataHR;
-    case "it":
-      return FeaturesDataIT;
-    default:
-      return FeaturesDataEn;
-  }
-};
+export function getFeaturesData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  return { data: replaceFeaturesData(Features, pack.Villa_Features.card.title, pack.Villa_Features.card.des) };
+}
+

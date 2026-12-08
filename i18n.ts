@@ -1,14 +1,12 @@
 import { notFound } from "next/navigation";
 import { getRequestConfig } from "next-intl/server";
+import { loadLocaleMessages } from "@/lib/content/messages";
 
-// Can be imported from a shared config
 const locales = ["en", "de", "hr", "it"];
 
 export default getRequestConfig(async ({ locale }) => {
-  // Validate that the incoming `locale` parameter is valid
-  if (!locales.includes(locale as any)) notFound();
-
+  if (!locales.includes(locale as string)) notFound();
   return {
-    messages: (await import(`@/messages/${locale}.json`)).default,
+    messages: (await loadLocaleMessages(locale as string)) as Record<string, any>,
   };
 });

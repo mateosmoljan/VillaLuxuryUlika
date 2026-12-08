@@ -3,6 +3,7 @@ import Image from "next/image";
 import { createContext, useContext, useState } from "react";
 import { MdPhotoCamera } from "react-icons/md";
 import { TouristImageData } from "@/lib/TouristImageData";
+import { useResolvedMedia } from "@/lib/media/useResolvedMedia";
 import Gallery from "./Gallery";
 import { useLocale } from "next-intl";
 import { getTitleData } from "@/lib/title";
@@ -30,6 +31,7 @@ function ShowcaseGalleryEvents() {
     setActiveIndex(index);
   };
   const localeActive = useLocale();
+  const places = useResolvedMedia("surroundings", TouristImageData, localeActive);
   const TitleData = getTitleData(localeActive);
 
   return (
@@ -50,19 +52,19 @@ function ShowcaseGalleryEvents() {
           }}
         >
           <div className="w-full flex flex-col sm:flex-row gap-3 sm:h-96 ">
-            {TouristImageData.length > 0 && (
+            {places.length > 0 && (
               <div className=" rounded-md sm:w-1/2 w-full">
                 <Image
-                  src={TouristImageData[0].src}
-                  alt={TouristImageData[0].alt}
-                  placeholder="blur"
+                  src={places[0].src}
+                  alt={places[0].alt}
+                  {...(typeof places[0].src === "string" ? { width: 1600, height: 1067 } : { placeholder: "blur" as const })}
                   className="cursor-pointer object-cover rounded-md block w-full h-full hover:opacity-90"
                   onClick={() => handleImageClick(0)}
                 />
               </div>
             )}
             <div className="grid grid-cols-2 sm:w-1/2 w-full gap-3">
-              {TouristImageData.slice(1, 5).map((image, index) => (
+              {places.slice(1, 5).map((image, index) => (
                 <div
                   key={index}
                   className="w-full h-full rounded-md flex relative"
@@ -70,7 +72,7 @@ function ShowcaseGalleryEvents() {
                   <Image
                     src={image.src}
                     alt={image.alt}
-                    placeholder="blur"
+                    {...(typeof image.src === "string" ? { width: 1600, height: 1067 } : { placeholder: "blur" as const })}
                     className="relative cursor-pointer object-cover h-full rounded-md block w-full hover:opacity-90"
                     onClick={() => handleImageClick(index + 1)}
                   />
@@ -91,7 +93,7 @@ function ShowcaseGalleryEvents() {
           </div>
 
           {openIndexShowcaseGalleryEventsContext && (
-            <Gallery library={TouristImageData} initIndex={activeIndex} />
+            <Gallery library={places} initIndex={activeIndex} />
           )}
         </AppContext.Provider>
       </div>

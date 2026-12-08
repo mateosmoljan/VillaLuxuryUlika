@@ -4,6 +4,7 @@ import { createContext, useContext, useState } from "react";
 import { FaMap } from "react-icons/fa";
 import GoogleMaps from "../About/GoogleMaps";
 import { TouristImageData } from "@/lib/TouristImageData";
+import { useResolvedMedia } from "@/lib/media/useResolvedMedia";
 import GuideGallery from "./GuideGallery";
 import Gallery from "./Gallery";
 import { getEnvironsData } from "@/lib/environs";
@@ -45,6 +46,7 @@ function FourGallery({ mapButton, range }: Props) {
     setShowMap(false);
   };
   const localeActive = useLocale();
+  const places = useResolvedMedia("surroundings", TouristImageData, localeActive);
   const EnvironsData = getEnvironsData(localeActive);
 
   return (
@@ -58,7 +60,7 @@ function FourGallery({ mapButton, range }: Props) {
         >
           <div className="w-full flex flex-col ">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-              {TouristImageData.slice(range?.start, range?.end).map(
+              {places.slice(range?.start, range?.end).map(
                 (image, index) => (
                   <div
                     key={index}
@@ -67,7 +69,7 @@ function FourGallery({ mapButton, range }: Props) {
                     <Image
                       src={image.src}
                       alt={image.alt}
-                      placeholder="blur"
+                      {...(typeof image.src === "string" ? { width: 1600, height: 1067 } : { placeholder: "blur" as const })}
                       className="relative cursor-pointer object-cover h-full rounded-md block w-full hover:opacity-90 aspect-video md:aspect-square"
                       onClick={() =>
                         handleImageClick(index + (range?.start || 0))
@@ -92,7 +94,7 @@ function FourGallery({ mapButton, range }: Props) {
           </div>
 
           {openFourGalleryContext && (
-            <Gallery library={TouristImageData} initIndex={activeIndex} />
+            <Gallery library={places} initIndex={activeIndex} />
           )}
         </AppContext.Provider>
       </div>

@@ -18,6 +18,7 @@ import Loading from "../Loading/Loading";
 import Gallery from "../Gallery/Gallery";
 import { useLocale } from "next-intl";
 import { villaPhotoAlt } from "@/lib/photoAlt";
+import { useResolvedMedia } from "@/lib/media/useResolvedMedia";
 
 export type AppContextType = {
   openGalleryContext: boolean;
@@ -33,6 +34,7 @@ export const useGalleryContext = () => useContext(AppContext);
 
 export default function PropertyGallery() {
   const locale = useLocale();
+  const photos = useResolvedMedia("property", PropertyGalleryLib.images, locale);
   const [thumbsSwiper, setThumbsSwiper] = useState<SwiperClass | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -66,15 +68,15 @@ export default function PropertyGallery() {
               onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
               className="PropertySwiper !overflow-visible "
             >
-              {PropertyGalleryLib.images.map((image, index) => (
+              {photos.map((image, index) => (
                 <SwiperSlide key={index}>
                   <div className="flex items-center justify-center w-full h-full cursor-pointer">
                     <Image
                       src={image.src}
-                      alt={villaPhotoAlt(locale, index + 1)}
+                      alt={image.altOverride || villaPhotoAlt(locale, index + 1)}
                       width={748}
                       height={470}
-                      placeholder="blur"
+                      {...(typeof image.src === "string" ? {} : { placeholder: "blur" as const })}
                       className="object-cover block rounded-md max-w-full aspect-[748/470]"
                       onClick={() => handleImageClick(index)}
                     />
@@ -85,7 +87,7 @@ export default function PropertyGallery() {
             </Swiper>
             {openGalleryContext && (
               <Gallery
-                library={PropertyGalleryLib.images}
+                library={photos}
                 initIndex={activeIndex}
               />
             )}
@@ -112,15 +114,15 @@ export default function PropertyGallery() {
                 },
               }}
             >
-              {PropertyGalleryLib.images.map((image, index) => (
+              {photos.map((image, index) => (
                 <SwiperSlide key={index}>
                   <div className={`flex items-center justify-center `}>
                     <Image
                       src={image.src}
-                      alt={villaPhotoAlt(locale, index + 1)}
+                      alt={image.altOverride || villaPhotoAlt(locale, index + 1)}
                       width={150}
                       height={100}
-                      placeholder="blur"
+                      {...(typeof image.src === "string" ? {} : { placeholder: "blur" as const })}
                       className={` border-4${
                         activeIndex == index ? " border-4 !border-yellow" : ""
                       } border-transparent object-cover block rounded-md aspect-[15/10] max-w-full`}

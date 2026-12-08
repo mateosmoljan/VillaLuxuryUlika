@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { adminBrand } from "@/lib/admin/brand";
 
 export default function LoginForm({ configured }: { configured: boolean }) {
   const router = useRouter();
@@ -20,49 +21,38 @@ export default function LoginForm({ configured }: { configured: boolean }) {
     });
     setPending(false);
     if (response.status === 503) {
-      setError("Admin is not configured.");
+      setError("Prijava još nije postavljena.");
       return;
     }
     if (response.status === 429) {
-      setError("Too many attempts. Wait 15 minutes.");
+      setError("Previše pokušaja. Pričekaj 15 minuta.");
       return;
     }
     if (!response.ok) {
-      setError("Wrong password.");
+      setError("Lozinka nije točna.");
       return;
     }
     router.push("/admin");
     router.refresh();
   }
 
-  if (!configured) {
-    return (
-      <div className="login">
-        <h1>Admin is not configured</h1>
-        <p>
-          Set <code>ADMIN_PASSWORD_HASH</code> and <code>SESSION_SECRET</code> in the Vercel project.
-          The public site is unchanged.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <form className="login" onSubmit={submit}>
-      <h1>Host login</h1>
+      <img src={adminBrand.logoSrc} alt="" className="mb-4 h-12 w-12 rounded-xl" />
+      <h1>Prijava domaćina</h1>
+      <p className="mb-4 text-sm text-stone-500">Samo za domaćina. Nema javne registracije.</p>
+      {configured ? null : (
+        <p className="mb-4 text-sm text-stone-600">
+          Prijava još nije postavljena. Javna stranica radi i bez toga.
+        </p>
+      )}
       <label>
-        Password
-        <input
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
+        Lozinka
+        <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
       </label>
       {error ? <p className="error">{error}</p> : null}
-      <button className="gold" type="submit" disabled={pending}>
-        Log in
+      <button className="gold" type="submit" disabled={pending || !configured}>
+        {pending ? "Prijavljujem…" : "Prijava"}
       </button>
     </form>
   );

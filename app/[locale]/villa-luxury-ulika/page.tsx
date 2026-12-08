@@ -16,20 +16,14 @@ import { getPricelistData } from "@/lib/pricelist";
 import { getTitleData } from "@/lib/title";
 import { getVilla_DescriptionData } from "@/lib/Villa_Description";
 import ExpandableDescription from "@/components/About/ExpandableDescription";
-import { useLocale } from "next-intl";
-import hr from "@/messages/hr.json";
-import en from "@/messages/en.json";
-import de from "@/messages/de.json";
-import it from "@/messages/it.json";
+import { useLocale, useMessages } from "next-intl";
 import React, { useEffect, useState } from "react";
 import Markdown from "react-markdown";
 
-function VillaPanorama() {
+function VillaPage() {
   const [showFeatures, setShowFeatures] = useState<boolean>(false);
   const localeActive = useLocale();
-  const buttons = (
-    { hr, en, de, it }[localeActive] ?? en
-  ).Buttons;
+  const buttons = (useMessages() as any).Buttons;
   const TitleData = getTitleData(localeActive);
   const CategorizationData = getCategorizationData(localeActive);
   const Villa_DescriptionData = getVilla_DescriptionData(localeActive);
@@ -199,4 +193,4 @@ function VillaPanorama() {
   );
 }
 
-export default VillaPanorama;
+export default VillaPage;

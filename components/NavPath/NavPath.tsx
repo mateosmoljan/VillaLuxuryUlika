@@ -1,18 +1,7 @@
 "use client";
 import { Link, usePathname } from "@/navigation";
-import { useLocale } from "next-intl";
+import { useLocale, useMessages } from "next-intl";
 import { FaHome } from "react-icons/fa";
-import hr from "@/messages/hr.json";
-import en from "@/messages/en.json";
-import de from "@/messages/de.json";
-import it from "@/messages/it.json";
-
-const crumbs = {
-  hr: hr.Breadcrumb,
-  en: en.Breadcrumb,
-  de: de.Breadcrumb,
-  it: it.Breadcrumb,
-} as const;
 
 type Props = {
   homePage?: boolean;
@@ -21,7 +10,7 @@ type Props = {
 function NavPath({ homePage = false }: Props) {
   const pathname = usePathname();
   const locale = useLocale();
-  const labels = crumbs[locale as keyof typeof crumbs] ?? crumbs.en;
+  const labels = (useMessages() as { Breadcrumb: Record<string, string> }).Breadcrumb;
   const segment = pathname.split("/").filter(Boolean)[0] as keyof typeof labels;
   const label = segment ? labels[segment] ?? segment : "";
 

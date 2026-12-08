@@ -1,17 +1,11 @@
 import { getPaymentConditionsData } from "@/lib/paymentConditions";
-import { useLocale } from "next-intl";
+import { useLocale, useMessages } from "next-intl";
 import Markdown from "react-markdown";
-import hr from "@/messages/hr.json";
-import en from "@/messages/en.json";
-import de from "@/messages/de.json";
-import it from "@/messages/it.json";
 
 function PaymentConditions() {
   const localeActive = useLocale();
   const PaymentConditionsData = getPaymentConditionsData(localeActive);
-  const methods = (
-    { hr, en, de, it }[localeActive] ?? en
-  ).Payment_conditions.methods;
+  const methods = (useMessages() as any).Payment_conditions.methods as string[];
 
   return (
     <div>

@@ -1,9 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import SSL from "@/public/assets/images/ssl.png";
 import "./footer.css";
 import { Link } from "@/navigation";
 import FooterSvg from "./FooterSvg";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
+import { useLivePack } from "@/lib/content/useLivePack";
+import { footerCredit } from "@/lib/content/footerCredit";
 
 const creditPrefix = {
   hr: "Izradio",
@@ -13,8 +17,10 @@ const creditPrefix = {
 } as const;
 
 function Footer() {
-  const t = useTranslations("Footer");
   const locale = useLocale() as keyof typeof creditPrefix;
+  const footer = useLivePack(locale).Footer ?? {};
+  const discover = footer.Discover ?? {};
+  const links = discover.list ?? {};
   return (
     <section className="flex relative justify-center bg-dark_blue_black xl:px-20 pb-10 xl:pb-20 ">
       <FooterSvg />
@@ -22,11 +28,8 @@ function Footer() {
         <div className="h-full relative pl-5 sm:pl-0 w-full sm:w-3/5 lg:w-auto">
           <div className="space-y-4 ">
             <Image src={SSL} alt="SSL" width={200} />
-            <p>
-              ©{new Date().getFullYear()}
-              {t("year").replace(/^©\d{4}/, "")}
-            </p>
-            <p>{t("rights")}</p>
+            <p>{footerCredit(String(footer.year ?? ""))}</p>
+            <p>{footer.rights}</p>
             <p className="text-xs text-white/60">
               {creditPrefix[locale] ?? creditPrefix.en}{" "}
               <a
@@ -50,7 +53,7 @@ function Footer() {
         </div>
         <div className="w-full h-full relative pl-5 sm:pl-0 sm:w-3/5 lg:w-auto">
           <h2 className="font-bold uppercase text-xl pb-5">
-            {t("Discover.title")}
+            {discover.title}
           </h2>
           <ul className="space-y-4 !text-white">
             <li>
@@ -59,7 +62,7 @@ function Footer() {
                 target="_blank"
                 className="!text-white underline hover:!text-yellow"
               >
-                {t("Discover.list.Pula")}
+                {links.Pula}
               </Link>
             </li>
             <li>
@@ -68,14 +71,14 @@ function Footer() {
                 target="_blank"
                 className="!text-white underline hover:!text-yellow"
               >
-                {t("Discover.list.Guide")}
+                {links.Guide}
               </Link>
             </li>
           </ul>
         </div>
         <div className="h-full relative pl-5 sm:pl-0 w-full sm:w-3/5 lg:w-auto">
           <h2 className="font-bold uppercase text-xl pb-5">
-            {t("Contact_Us.title")}
+            {footer.Contact_Us?.title}
           </h2>
           <ul className="space-y-4">
             <li>Mihovil Smoljan</li>

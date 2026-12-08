@@ -7,6 +7,7 @@ type DataObject = {
   data: categorization[];
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -51,18 +52,15 @@ export const CategorizationDataIT: DataObject = {
   data: replaceCategorization(Categorization, itData.Categorization.title),
 };
 
-export const getCategorizationData = (language: string): DataObject => {
-  const source =
-    language === "de"
-      ? CategorizationDataDE
-      : language === "hr"
-        ? CategorizationDataHR
-        : language === "it"
-          ? CategorizationDataIT
-          : CategorizationDataEn;
+export function getCategorizationData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  const capacity = pack.HostExtras?.capacity || "8 persons";
+  const stars = pack.HostExtras?.stars || "⭐⭐⭐⭐⭐";
   return {
-    data: source.data.map((item, index) =>
-      index === 1 ? { ...item, value: capacity[language] ?? capacity.en } : item
+    data: replaceCategorization(
+      [{ value: stars }, { value: capacity }],
+      pack.Categorization.title
     ),
   };
-};
+}
+

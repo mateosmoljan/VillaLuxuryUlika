@@ -15,11 +15,7 @@ import DataRangeComponent from "./Inputs/DateRangeComponent";
 import emailjs from "@emailjs/browser";
 import { MuiTelInput } from "mui-tel-input";
 import "./style.css";
-import { useLocale } from "next-intl";
-import hr from "@/messages/hr.json";
-import en from "@/messages/en.json";
-import de from "@/messages/de.json";
-import it from "@/messages/it.json";
+import { useLocale, useMessages } from "next-intl";
 import { getContactData } from "@/lib/contact";
 
 function ContactForm() {
@@ -30,12 +26,7 @@ function ContactForm() {
   const [value, setValue] = React.useState("");
   const localeActive = useLocale();
   const ContactData = getContactData(localeActive);
-  const formText = {
-    hr: hr.Contact.Contact_Form,
-    en: en.Contact.Contact_Form,
-    de: de.Contact.Contact_Form,
-    it: it.Contact.Contact_Form,
-  }[localeActive] ?? en.Contact.Contact_Form;
+  const formText = (useMessages() as any).Contact.Contact_Form;
 
   const sendEmail = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

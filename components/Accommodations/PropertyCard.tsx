@@ -10,10 +10,12 @@ import { PropertyGalleryLib } from "@/lib/property_gallery";
 import { useLocale } from "next-intl";
 import { getAccommodationData } from "@/lib/acommodation";
 import { villaPhotoAlt } from "@/lib/photoAlt";
+import { useResolvedMedia } from "@/lib/media/useResolvedMedia";
 
 function PropertyCard() {
   const localeActive = useLocale();
   const AccommodationsData = getAccommodationData(localeActive);
+  const photos = useResolvedMedia("property", PropertyGalleryLib.images, localeActive);
   return (
     <div className=" md:w-3/5 lg:w-1/2 shadow-md hover:shadow-xl custom_border rounded-md z-10 w-full overflow-hidden">
       <Swiper
@@ -22,15 +24,15 @@ function PropertyCard() {
         effect={"fade"}
         modules={[EffectFade]}
       >
-        {PropertyGalleryLib.images.map((image, index) => (
+        {photos.map((image, index) => (
           <SwiperSlide key={index}>
             <div className="flex relative items-center justify-center h-full w-full">
               <Image
                 src={image.src}
-                alt={villaPhotoAlt(localeActive, index + 1)}
+                alt={image.altOverride || villaPhotoAlt(localeActive, index + 1)}
                 width={559}
                 height={240}
-                placeholder="blur"
+                {...(typeof image.src === "string" ? {} : { placeholder: "blur" as const })}
                 className="object-cover block rounded-t-md h-60 w-full"
               />
             </div>

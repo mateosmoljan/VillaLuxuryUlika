@@ -17,6 +17,7 @@ type DataObject = {
   images: LocationData[];
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -85,17 +86,14 @@ export const HeadSwiperLibIT: DataObject = {
   ),
 };
 
-export const getHeadSwiperLib = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return HeadSwiperLibEN;
-    case "de":
-      return HeadSwiperLibDE;
-    case "hr":
-      return HeadSwiperLibHR;
-    case "it":
-      return HeadSwiperLibIT;
-    default:
-      return HeadSwiperLibEN; // Default to English
-  }
-};
+export function getHeadSwiperLib(language?: string): DataObject {
+  const pack = useLivePack(language);
+  return {
+    images: replaceTitlesAndDescriptions(
+      imageData,
+      pack.HeaderSwiper.titles,
+      pack.HeaderSwiper.descriptions,
+      pack.HeaderSwiper.button
+    ),
+  };
+}

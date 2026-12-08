@@ -23,6 +23,7 @@ type DataObject = {
   data: TitleData[];
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -172,18 +173,11 @@ export const TitleDataIT: DataObject = {
   ],
 };
 
-export const getCalendarData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return TitleDataEn;
-    case "de":
-      return TitleDataDE;
-    case "hr":
-      return TitleDataHR;
-    case "it":
-      return TitleDataIT;
-    default:
-      // Return default language if specified language is not found
-      return TitleDataEn;
-  }
-};
+export function getCalendarData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  const c = pack.Calendar;
+  return {
+    data: [createTitle(c.one, c.two, c.three, c.four, c.five, c.six, c.seven, c.eight, c.nine, c.ten, c.eleven, c.twelve, c.booked, c.checkIn, c.checkOut, c.reset, c.back, c.next)],
+  };
+}
+

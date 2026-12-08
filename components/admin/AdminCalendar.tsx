@@ -206,21 +206,11 @@ export default function AdminCalendar() {
               <li><i className="sw free" /> Slobodno</li>
               <li><i className="sw blocked" /> Zatvoreno</li>
             </ul>
-            <button
-              type="button"
-              className="logout"
-              onClick={async () => {
-                await fetch("/api/admin/logout", { method: "POST" });
-                router.push("/admin/login");
-                router.refresh();
-              }}
-            >
-              Odjava
-            </button>
           </div>
         </div>
         {notice ? <p className="notice">{notice}</p> : null}
-        <div className="grid">
+        <div className="day-scroll">
+        <div className="day-grid">
           {WEEKDAYS.map((day) => <div className="dow" key={day}>{day}</div>)}
           {Array.from({ length: offset }, (_, index) => <span key={`empty-${index}`} />)}
           {monthDays.map((day) => {
@@ -255,6 +245,7 @@ export default function AdminCalendar() {
               </button>
             );
           })}
+        </div>
         </div>
       </section>
       <aside className={`inspector${from ? " open" : ""}${detailsOpen ? " expanded" : ""}`} aria-label="Odabrani datumi">
@@ -291,16 +282,16 @@ export default function AdminCalendar() {
             </button>
             <div className="details">
               <label>
-                Bilješka
+                Vila · Kalendar · Bilješka uz odabrane dane
                 <input value={note} onChange={(event) => setNote(event.target.value)} />
               </label>
               <label>
-                Cijena €
+                Vila · Kalendar · Cijena po noći (€)
                 <input inputMode="decimal" value={price} onChange={(event) => setPrice(event.target.value)} />
               </label>
               <label>
-                Min. noći
-                <input value={minNights} placeholder="zadano" onChange={(event) => setMinNights(event.target.value)} />
+                Vila · Kalendar · Minimalno noći za ovaj dan
+                <input value={minNights} placeholder="pravilo sezone" onChange={(event) => setMinNights(event.target.value)} />
               </label>
             </div>
             <button type="button" className="cancel" onClick={clearSelection}>Odustani</button>

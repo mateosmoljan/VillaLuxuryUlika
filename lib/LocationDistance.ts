@@ -10,6 +10,7 @@ type DataObject = {
   // You can add more arrays or properties if needed
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -82,18 +83,9 @@ export const DistancesDataIT: DataObject = {
   ),
 };
 
-export const getDistancesData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return DistancesDataEn;
-    case "de":
-      return DistancesDataDE;
-    case "hr":
-      return DistancesDataHR;
-    case "it":
-      return DistancesDataIT;
-    default:
-      // Return default language if specified language is not found
-      return DistancesDataEn;
-  }
-};
+export function getDistancesData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  return {
+    locations: replaceDistances(Distances, pack.Distances.place, pack.Distances.button, pack.Distances.title),
+  };
+}

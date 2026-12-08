@@ -1,3 +1,5 @@
+"use client";
+
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -5,19 +7,24 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
+import { useMemo } from "react";
 import { getPriceTableData } from "@/lib/priceTable";
-import { getPricePeriods } from "@/lib/dailyPrices";
+import { getPricePeriods, pricesWithPatches } from "@/lib/dailyPrices";
 import { useLocale } from "next-intl";
-
-const rows = getPricePeriods().map((period) => ({
-  period:
-    period.from === period.to ? period.from : `${period.from} - ${period.to}`,
-  price: period.price,
-}));
+import { useCalendarLive } from "@/components/site/CalendarLive";
 
 export default function PriceTable() {
   const localeActive = useLocale();
+  const { patches } = useCalendarLive();
   const PriceTableData = getPriceTableData(localeActive);
+  const rows = useMemo(
+    () =>
+      getPricePeriods(pricesWithPatches(patches)).map((period) => ({
+        period: period.from === period.to ? period.from : `${period.from} - ${period.to}`,
+        price: period.price,
+      })),
+    [patches]
+  );
   return (
     <TableContainer component={Paper}>
       <Table aria-label="Pricing Table ">

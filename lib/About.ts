@@ -7,6 +7,7 @@ type TitleData = {
   guest_access_des: string;
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -50,18 +51,14 @@ export const TitleDataIT: TitleData = {
   guest_access_des: itData.About.guest_access.des,
 };
 
-export const getAboutData = (language: string): TitleData => {
-  switch (language) {
-    case "en":
-      return TitleDataEn;
-    case "de":
-      return TitleDataDE;
-    case "hr":
-      return TitleDataHR;
-    case "it":
-      return TitleDataIT;
-    default:
-      // Return default language if specified language is not found
-      return TitleDataEn;
-  }
-};
+export function getAboutData(language?: string): TitleData {
+  const pack = useLivePack(language);
+  return {
+    des: pack.About.des,
+    the_space_title: pack.About.the_space.title,
+    the_space_des: pack.About.the_space.des,
+    the_space_des2: pack.About.the_space.des2,
+    guest_access_title: pack.About.guest_access.title,
+    guest_access_des: pack.About.guest_access.des,
+  };
+}

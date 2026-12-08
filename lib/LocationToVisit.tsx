@@ -10,6 +10,7 @@ type DataObject = {
   // You can add more arrays or properties if needed
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -94,18 +95,7 @@ export const LocationsDataIT: DataObject = {
   locations: replaceDes(LocationToVisit, itData.About.locations.des),
 };
 
-export const getLocationsData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return LocationsDataEn;
-    case "de":
-      return LocationsDataDE;
-    case "hr":
-      return LocationsDataHR;
-    case "it":
-      return LocationsDataIT;
-    default:
-      // Return default language if specified language is not found
-      return LocationsDataEn;
-  }
-};
+export function getLocationsData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  return { locations: replaceDes(LocationToVisit, pack.About.locations.des) };
+}

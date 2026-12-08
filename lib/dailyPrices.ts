@@ -430,6 +430,14 @@ export const dailyPrices: Record<string, number | null> = {
   "2027-12-31": 550
 };
 
+export function pricesWithPatches(patches: import("@/lib/calendarData").CalendarPatches) {
+  const next: Record<string, number | null> = { ...dailyPrices };
+  Object.entries(patches).forEach(([date, patch]) => {
+    if (patch && "price" in patch) next[date] = patch.price ?? null;
+  });
+  return next;
+}
+
 /** Price for a calendar day. null means the cjenik has no price for that date. */
 export function getDailyPrice(
   year: number,
@@ -459,13 +467,13 @@ function formatDmY(iso: string): string {
 }
 
 /** Consecutive days that share the same nightly rate, skipping days with no price. */
-export function getPricePeriods(): PricePeriod[] {
-  const dates = Object.keys(dailyPrices).sort();
+export function getPricePeriods(source: Record<string, number | null> = dailyPrices): PricePeriod[] {
+  const dates = Object.keys(source).sort();
   const periods: PricePeriod[] = [];
   let current: { start: string; end: string; price: number } | null = null;
 
   for (const date of dates) {
-    const price = dailyPrices[date];
+    const price = source[date];
     if (price == null) {
       if (current) {
         periods.push({

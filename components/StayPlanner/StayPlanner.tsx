@@ -6,95 +6,12 @@ import type { CalendarPatches } from "@/lib/calendarData";
 import { dailyPrices } from "@/lib/dailyPrices";
 import { minimumNights, minimumStayMessage } from "@/lib/minStay";
 import { formatStay, readStay, writeStay, type StayPick } from "@/lib/stay";
+import { useCalendarLive } from "@/components/site/CalendarLive";
 import { Link } from "@/navigation";
-import hr from "@/messages/hr.json";
-import en from "@/messages/en.json";
-import de from "@/messages/de.json";
-import it from "@/messages/it.json";
+import { useMessages } from "next-intl";
 import "./stay.css";
 
 type Day = { date: string; price: number | null; closed: boolean; minNights: number | null };
-
-const copy = {
-  hr: {
-    booked: "Zauzeto",
-    free: "Slobodno",
-    today: "Danas",
-    selected: "Odabrani termin",
-    past: "Prošli datum",
-    ask: "Na upit",
-    nights: "noći",
-    total: "Zbroj navedenih noći",
-    advance: "Predujam 30 %",
-    rest: "70 % pri dolasku",
-    prev: "Prethodni mjesec",
-    next: "Sljedeći mjesec",
-    blocked: "Termin uključuje zauzetu noć.",
-    in: "Dolazak",
-    out: "Odlazak",
-    adults: "Odrasli",
-    children: "Djeca",
-  },
-  en: {
-    booked: "Booked",
-    free: "Free",
-    today: "Today",
-    selected: "Selected stay",
-    past: "Past date",
-    ask: "On request",
-    nights: "nights",
-    total: "Sum of listed nights",
-    advance: "30% advance",
-    rest: "70% on arrival",
-    prev: "Previous month",
-    next: "Next month",
-    blocked: "That stay includes a booked night.",
-    in: "Arrival",
-    out: "Departure",
-    adults: "Adults",
-    children: "Children",
-  },
-  de: {
-    booked: "Belegt",
-    free: "Frei",
-    today: "Heute",
-    selected: "Gewählter Termin",
-    past: "Vergangen",
-    ask: "Auf Anfrage",
-    nights: "Nächte",
-    total: "Summe der genannten Nächte",
-    advance: "30 % Anzahlung",
-    rest: "70 % bei Ankunft",
-    prev: "Vorheriger Monat",
-    next: "Nächster Monat",
-    blocked: "Der Termin enthält eine belegte Nacht.",
-    in: "Ankunft",
-    out: "Abreise",
-    adults: "Erwachsene",
-    children: "Kinder",
-  },
-  it: {
-    booked: "Occupato",
-    free: "Libero",
-    today: "Oggi",
-    selected: "Soggiorno scelto",
-    past: "Data passata",
-    ask: "Su richiesta",
-    nights: "notti",
-    total: "Somma delle notti indicate",
-    advance: "Acconto 30 %",
-    rest: "70 % all'arrivo",
-    prev: "Mese precedente",
-    next: "Mese successivo",
-    blocked: "Il soggiorno include una notte occupata.",
-    in: "Arrivo",
-    out: "Partenza",
-    adults: "Adulti",
-    children: "Bambini",
-  },
-} as const;
-
-const messages = { hr, en, de, it } as const;
 
 function iso(year: number, month: number, day: number) {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -163,10 +80,10 @@ function lastPricedMonth() {
 }
 
 export default function StayPlanner({ locale }: { locale: string }) {
-  const text = copy[locale as keyof typeof copy] ?? copy.en;
-  const pack = messages[locale as keyof typeof messages] ?? en;
+  const pack = useMessages() as any;
+  const text = pack.StayPlanner;
   const depositNote = pack.Payment_conditions.des3;
-  const [patches, setPatches] = useState<CalendarPatches>({});
+  const { patches, rules } = useCalendarLive();
   const days = useMemo(() => stayDays(patches), [patches]);
   const known = useMemo(() => {
     const map = new Map<string, Day>();
@@ -184,20 +101,6 @@ export default function StayPlanner({ locale }: { locale: string }) {
   const [children, setChildren] = useState(0);
   const [notice, setNotice] = useState("");
   const [hover, setHover] = useState("");
-
-  useEffect(() => {
-    let ignore = false;
-    fetch("/api/calendar", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { patches?: CalendarPatches } | null) => {
-        if (ignore || !data?.patches || Object.keys(data.patches).length === 0) return;
-        setPatches(data.patches);
-      })
-      .catch(() => undefined);
-    return () => {
-      ignore = true;
-    };
-  }, []);
 
   useEffect(() => {
     const saved = readStay();
@@ -277,7 +180,7 @@ export default function StayPlanner({ locale }: { locale: string }) {
 
   const priced = nights.map((date) => known.get(date)?.price ?? null);
   const arrivalRule = arrival ? known.get(arrival)?.minNights : null;
-  const requiredNights = arrival ? (arrivalRule != null ? arrivalRule : minimumNights(arrival)) : 0;
+  const requiredNights = arrival ? (arrivalRule != null ? arrivalRule : minimumNights(arrival, rules ?? undefined)) : 0;
   const tooShort = nights.length > 0 && nights.length < requiredNights;
   const minStayError = tooShort ? minimumStayMessage(locale, requiredNights) : "";
   const complete = !tooShort && nights.length > 0 && priced.every((price) => price != null);
@@ -432,7 +335,16 @@ function Month({
   hover: string;
   preview: boolean;
   known: Map<string, Day>;
-  labels: (typeof copy)[keyof typeof copy];
+  labels: {
+    booked: string;
+    free: string;
+    today: string;
+    selected: string;
+    past: string;
+    ask: string;
+    in: string;
+    out: string;
+  };
   onChoose: (date: string) => void;
   onHover: (date: string) => void;
 }) {

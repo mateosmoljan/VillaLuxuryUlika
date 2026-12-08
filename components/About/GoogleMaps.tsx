@@ -2,11 +2,7 @@ import { RxCross2 } from "react-icons/rx";
 import { ImCross } from "react-icons/im";
 import IFrameMaps from "./iFrameMaps";
 import { useEffect, useRef } from "react";
-import { useLocale } from "next-intl";
-import hr from "@/messages/hr.json";
-import en from "@/messages/en.json";
-import de from "@/messages/de.json";
-import it from "@/messages/it.json";
+import { useMessages } from "next-intl";
 
 interface GoogleMapsProps {
   onClose: () => void;
@@ -14,10 +10,7 @@ interface GoogleMapsProps {
 
 function GoogleMaps({ onClose }: GoogleMapsProps) {
   const mapsRef = useRef<HTMLDivElement>(null);
-  const locale = useLocale();
-  const title = (
-    { hr, en, de, it }[locale] ?? en
-  ).Map_Location.title;
+  const title = (useMessages() as any).Map_Location.title as string;
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

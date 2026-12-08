@@ -8,6 +8,7 @@ type TitleData = {
     data: TitleData[];
   };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -56,18 +57,7 @@ export const TitleDataIT: DataObject = {
     itData.Villa_BookStay.button)],
 };
 
-export const getBookStayData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return TitleDataEn;
-    case "de":
-      return TitleDataDE;
-    case "hr":
-      return TitleDataHR;
-    case "it":
-      return TitleDataIT;
-    default:
-      // Return default language if specified language is not found
-      return TitleDataEn;
-  }
-};
+export function getBookStayData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  return { data: [createTitle(pack.Villa_BookStay.des, pack.Villa_BookStay.des2, pack.Villa_BookStay.button)] };
+}

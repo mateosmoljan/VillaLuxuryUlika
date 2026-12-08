@@ -1,4 +1,6 @@
 import { PropertyGalleryLib } from "@/lib/property_gallery";
+import { useResolvedMedia } from "@/lib/media/useResolvedMedia";
+import { useLocale } from "next-intl";
 import Image from "next/image";
 import { motion } from "framer-motion";
 
@@ -7,6 +9,8 @@ type Props = {
 };
 
 function PhotogalleriesImages({ handleImageClick }: Props) {
+  const locale = useLocale();
+  const photos = useResolvedMedia("property", PropertyGalleryLib.images, locale);
   const fadeIn = {
     initial: {
       opacity: 0,
@@ -23,7 +27,7 @@ function PhotogalleriesImages({ handleImageClick }: Props) {
 
   return (
     <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      {PropertyGalleryLib.images.slice(0, 8).map((image, index) => (
+      {photos.slice(0, 8).map((image, index) => (
         <motion.div
           key={index}
           className="w-full h-full rounded-md"
@@ -35,10 +39,10 @@ function PhotogalleriesImages({ handleImageClick }: Props) {
         >
           <Image
             src={image.src}
-            alt={image.alt}
-            width={546}
-            height={364}
-            placeholder="blur"
+            alt={image.alt || ""}
+            {...(typeof image.src === "string"
+              ? { width: 1600, height: 1067 }
+              : { width: 546, height: 364, placeholder: "blur" as const })}
             className="overflow-hidden cursor-pointer object-cover rounded-md block w-full h-full hover:opacity-90"
             onClick={() => handleImageClick(index)}
           />
