@@ -2,6 +2,7 @@
 import { createContext, useContext, useState } from "react";
 import { TfiGallery } from "react-icons/tfi";
 import { Link } from "@/navigation";
+import { useResolvedMedia } from "@/lib/media/useResolvedMedia";
 import { PropertyGalleryLib } from "@/lib/property_gallery";
 import PhotogalleriesImages from "./PhotogalleriesImages";
 import Gallery from "./Gallery";
@@ -23,6 +24,7 @@ function Photogalleries() {
   const [openIndex, setOpenIndex] = useState<boolean>(false);
   const [activeIndex, setActiveIndex] = useState<number>(-1);
   const localeActive = useLocale();
+  const photos = useResolvedMedia("property", PropertyGalleryLib.images, localeActive);
   const PhotogalleriesData = getPhotogalleriesData(localeActive);
 
   const handleImageClick = (index: number) => {
@@ -51,7 +53,7 @@ function Photogalleries() {
           </div>
           {openIndex && (
             <Gallery
-              library={PropertyGalleryLib.images}
+              library={photos}
               initIndex={activeIndex}
             />
           )}

@@ -14,6 +14,7 @@ import image12 from "@/public/assets/images/beach.jpg";
 import image13 from "@/public/assets/images/beach2.jpg";
 import image14 from "@/public/assets/images/kamenjak.jpg";
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -101,18 +102,9 @@ export const TouristGuideDataIT: DataObject = {
   ),
 };
 
-export const getTouristGuideData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return TouristGuideDataEn;
-    case "de":
-      return TouristGuideDataDE;
-    case "hr":
-      return TouristGuideDataHR;
-    case "it":
-      return TouristGuideDataIT;
-    default:
-      // Return default language if specified language is not found
-      return TouristGuideDataEn;
-  }
-};
+export function getTouristGuideData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  return {
+    data: replaceTouristGuide(TouristImageData, pack.Tourist_Guide.subtitle, pack.Tourist_Guide.title, pack.Tourist_Guide.image_des),
+  };
+}

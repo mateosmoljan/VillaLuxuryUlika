@@ -13,6 +13,7 @@ import "swiper/css/pagination";
 import { MdKeyboardArrowDown } from "react-icons/md";
 import { SwiperNavButtons } from "./SwiperNavButton";
 import { getHeadSwiperLib } from "@/lib/HeadSwiperLib";
+import { useResolvedMedia } from "@/lib/media/useResolvedMedia";
 import { useLocale } from "next-intl";
 
 export default function HeadSwiper() {
@@ -23,6 +24,7 @@ export default function HeadSwiper() {
   };
 
   const headSwiperLib = getHeadSwiperLib(localeActive);
+  const slides = useResolvedMedia("hero", headSwiperLib.images, localeActive);
 
   return (
     <section className="block h-screen max-w-screen relative">
@@ -39,14 +41,16 @@ export default function HeadSwiper() {
           grabCursor={true}
           speed={900}
         >
-          {headSwiperLib.images.map((image, index) => (
+          {slides.map((image, index) => (
             <SwiperSlide key={index}>
               <div className="flex relative items-center justify-center h-full w-full">
                 <Image
                   src={image.src}
-                  alt={image.alt}
+                  alt={image.altOverride || image.alt || ""}
                   className="object-cover block h-screen w-full"
-                  loading="lazy"
+                  {...(typeof image.src === "string"
+                    ? { fill: true, sizes: "100vw" }
+                    : { loading: "lazy" as const })}
                 />
                 <div className="left-1/20 right-1/20 md:left-auto md:right-auto md:mx-0 md:max-w-2xl z-20 absolute bottom-8 flex items-center justify-center flex-col bg-black bg-opacity-60 rounded-md p-8 gap-3">
                   <h2 className="text-white font-arbutus text-center text-3xl font-bold">

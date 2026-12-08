@@ -14,6 +14,7 @@ type DataObject = {
   data: TitleData[];
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -105,18 +106,9 @@ export const TitleDataIT: DataObject = {
   ],
 };
 
-export const getPaymentConditionsData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return TitleDataEn;
-    case "de":
-      return TitleDataDE;
-    case "hr":
-      return TitleDataHR;
-    case "it":
-      return TitleDataIT;
-    default:
-      // Return default language if specified language is not found
-      return TitleDataEn;
-  }
-};
+export function getPaymentConditionsData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  const d = pack.Payment_conditions;
+  return { data: [createTitle(d.subtitle, d.title, d.des2, d.des3, d.des4, d.des5, d.des6, d.title2)] };
+}
+

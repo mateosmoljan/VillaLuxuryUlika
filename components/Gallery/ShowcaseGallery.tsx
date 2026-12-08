@@ -4,6 +4,7 @@ import { createContext, useContext, useState } from "react";
 import Gallery from "./Gallery";
 import { MdPhotoCamera } from "react-icons/md";
 import { PropertyGalleryLib } from "@/lib/property_gallery";
+import { useResolvedMedia } from "@/lib/media/useResolvedMedia";
 import { useLocale } from "next-intl";
 import { getTitleData } from "@/lib/title";
 import { villaPhotoAlt } from "@/lib/photoAlt";
@@ -30,6 +31,7 @@ function ShowcaseGallery() {
   };
 
   const localeActive = useLocale();
+  const photos = useResolvedMedia("property", PropertyGalleryLib.images, localeActive);
   const TitleData = getTitleData(localeActive);
 
   return (
@@ -47,27 +49,27 @@ function ShowcaseGallery() {
           value={{ openIndexPropertyGallery, setOpenIndexPropertyGallery }}
         >
           <div className="w-full flex flex-col sm:flex-row gap-3 sm:h-96 ">
-            {PropertyGalleryLib.images.length > 0 && (
+            {photos.length > 0 && (
               <div className=" rounded-md sm:w-1/2 w-full">
                 <Image
-                  src={PropertyGalleryLib.images[0].src}
-                  alt={villaPhotoAlt(localeActive, 1)}
-                  placeholder="blur"
+                  src={photos[0].src}
+                  alt={photos[0].altOverride || villaPhotoAlt(localeActive, 1)}
+                  {...(typeof photos[0].src === "string" ? { width: 1600, height: 1067 } : { placeholder: "blur" as const })}
                   className="cursor-pointer object-cover rounded-md block w-full h-full hover:opacity-90"
                   onClick={() => handleImageClick(0)}
                 />
               </div>
             )}
             <div className="grid grid-cols-2 sm:w-1/2 w-full gap-3">
-              {PropertyGalleryLib.images.slice(1, 5).map((image, index) => (
+              {photos.slice(1, 5).map((image, index) => (
                 <div
                   key={index}
                   className="w-full h-full rounded-md flex relative"
                 >
                   <Image
                     src={image.src}
-                    alt={villaPhotoAlt(localeActive, index + 2)}
-                    placeholder="blur"
+                    alt={image.altOverride || villaPhotoAlt(localeActive, index + 2)}
+                    {...(typeof image.src === "string" ? { width: 1600, height: 1067 } : { placeholder: "blur" as const })}
                     className="relative cursor-pointer object-cover h-full rounded-md block w-full hover:opacity-90"
                     onClick={() => handleImageClick(index + 1)}
                   />
@@ -89,7 +91,7 @@ function ShowcaseGallery() {
 
           {openIndexPropertyGallery && (
             <Gallery
-              library={PropertyGalleryLib.images}
+              library={photos}
               initIndex={activeIndex}
             />
           )}

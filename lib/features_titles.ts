@@ -22,6 +22,7 @@ type DataObject = {
   data: TitleData[];
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -165,18 +166,9 @@ export const FeaturesDataIT: DataObject = {
   ],
 };
 
-export const getFeaturesTitleData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return FeaturesDataEn;
-    case "de":
-      return FeaturesDataDE;
-    case "hr":
-      return FeaturesDataHR;
-    case "it":
-      return FeaturesDataIT;
-    default:
-      // Return default language if specified language is not found
-      return FeaturesDataEn;
-  }
-};
+export function getFeaturesTitleData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  const d = pack.Villa_Features;
+  return { data: [createFeaturesTitle(d.title, d.title2, d.title3, d.title4, d.title5, d.title6, d.title7, d.title8, d.title9, d.title10, d.title11, d.title12, d.title13, d.title14, d.title15, d.title16, d.button)] };
+}
+

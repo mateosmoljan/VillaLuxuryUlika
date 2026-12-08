@@ -10,6 +10,7 @@ type DataObject = {
   data: Villa_DescriptionData[];
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -81,18 +82,9 @@ export const Villa_DescriptionDataIT: DataObject = {
   ],
 };
 
-export const getVilla_DescriptionData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return Villa_DescriptionDataEn;
-    case "de":
-      return Villa_DescriptionDataDE;
-    case "hr":
-      return Villa_DescriptionDataHR;
-    case "it":
-      return Villa_DescriptionDataIT;
-    default:
-      // Return default language if specified language is not found
-      return Villa_DescriptionDataEn;
-  }
-};
+export function getVilla_DescriptionData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  const d = pack.Villa_Description;
+  return { data: [createVilla_Description(d.des, d.subtitle, d.des2, d.subtitle2, d.des3)] };
+}
+

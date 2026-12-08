@@ -206,17 +206,6 @@ export default function AdminCalendar() {
               <li><i className="sw free" /> Slobodno</li>
               <li><i className="sw blocked" /> Zatvoreno</li>
             </ul>
-            <button
-              type="button"
-              className="logout"
-              onClick={async () => {
-                await fetch("/api/admin/logout", { method: "POST" });
-                router.push("/admin/login");
-                router.refresh();
-              }}
-            >
-              Odjava
-            </button>
           </div>
         </div>
         {notice ? <p className="notice">{notice}</p> : null}

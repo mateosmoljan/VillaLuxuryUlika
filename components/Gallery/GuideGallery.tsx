@@ -14,12 +14,16 @@ import { useGalleryContext } from "../PropertyGallery/PropertyGallery";
 import { useFourGalleryContext } from "./FourGallery";
 import { PropertyGalleryLib } from "@/lib/property_gallery";
 import { TouristImageData } from "@/lib/TouristImageData";
+import { useResolvedMedia } from "@/lib/media/useResolvedMedia";
+import { useLocale } from "next-intl";
 
 interface Props {
   initIndex: number;
 }
 
 function GuideGallery({ initIndex }: Props) {
+  const locale = useLocale();
+  const places = useResolvedMedia("surroundings", TouristImageData, locale);
   const { openFourGalleryContext, setFourGalleryContext } =
     useFourGalleryContext();
   const { openIndex, setOpenIndex } = useGlobalContext();
@@ -90,13 +94,13 @@ function GuideGallery({ initIndex }: Props) {
               </div>
             </div>
             <Slider {...settings}>
-              {TouristImageData.map((image, index) => (
+              {places.map((image, index) => (
                 <div key={index} className="my-auto">
                   <div className="sm:container flex items-center justify-center relative image_gallery m-auto overflow-hidden">
                     <Image
                       src={image.src}
                       alt={image.alt}
-                      placeholder="blur"
+                      {...(typeof image.src === "string" ? { width: 1600, height: 1067 } : { placeholder: "blur" as const })}
                       className="object-contain w-full h-full rounded-md m-auto"
                       loading="lazy"
                     />

@@ -23,6 +23,7 @@ type DataObject = {
   data: TitleData[];
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -172,18 +173,16 @@ export const TitleDataIT: DataObject = {
   ],
 };
 
-export const getContactData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return TitleDataEn;
-    case "de":
-      return TitleDataDE;
-    case "hr":
-      return TitleDataHR;
-    case "it":
-      return TitleDataIT;
-    default:
-      // Return default language if specified language is not found
-      return TitleDataEn;
-  }
-};
+export function getContactData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  const form = pack.Contact.Contact_Form;
+  const info = pack.Contact.Contact_Info;
+  return {
+    data: [createTitle(
+      pack.Contact.title, form.name, form.email, form.phone, form.home, form.adults, form.children,
+      form.arrival, form.departure, form.message, form.des, form.button, form.sent,
+      info.contact_person, info.mobile, info.email, info.address, info.we_speak
+    )],
+  };
+}
+

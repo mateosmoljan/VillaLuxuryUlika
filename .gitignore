@@ -32,6 +32,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# host dashboard local store and uploads
+.data/
+public/uploads/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

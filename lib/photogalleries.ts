@@ -8,6 +8,7 @@ type DataObject = {
   data: PhotogalleriesData[];
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -67,18 +68,7 @@ export const PhotogalleriesDataIT: DataObject = {
   ],
 };
 
-export const getPhotogalleriesData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return PhotogalleriesDataEn;
-    case "de":
-      return PhotogalleriesDataDE;
-    case "hr":
-      return PhotogalleriesDataHR;
-    case "it":
-      return PhotogalleriesDataIT;
-    default:
-      // Return default language if specified language is not found
-      return PhotogalleriesDataEn;
-  }
-};
+export function getPhotogalleriesData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  return { data: [createPhotogalleries(pack.Photogalleries.subtitle, pack.Photogalleries.title, pack.Photogalleries.button)] };
+}

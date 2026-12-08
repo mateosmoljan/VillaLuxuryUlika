@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
-import AdminCalendar from "@/components/admin/AdminCalendar";
+import AdminShell from "@/components/admin/AdminShell";
 import { hasSession, isAuthConfigured } from "@/lib/adminSession";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminPage() {
+export default function PanelLayout({ children }: { children: React.ReactNode }) {
   if (!isAuthConfigured() || !hasSession()) redirect("/admin/login");
-  return <AdminCalendar />;
+  return <AdminShell>{children}</AdminShell>;
 }

@@ -14,6 +14,7 @@ type DataObject = {
   data: TitleData[];
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -109,18 +110,9 @@ export const TitleDataIT: DataObject = {
   ],
 };
 
-export const getTitleData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return TitleDataEn;
-    case "de":
-      return TitleDataDE;
-    case "hr":
-      return TitleDataHR;
-    case "it":
-      return TitleDataIT;
-    default:
-      // Return default language if specified language is not found
-      return TitleDataEn;
-  }
-};
+export function getTitleData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  const d = pack.Titles;
+  return { data: [createTitle(d.Villa_Panorama, d.Villa_Map_Location, d.Availability_Calendar, d.Price_list, d.Availability_Appointments_sub, d.Surrondings, d.Surrondings_sub, pack.Buttons.Show_Gallery, d.homepage_title)] };
+}
+

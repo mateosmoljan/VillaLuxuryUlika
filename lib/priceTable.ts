@@ -10,6 +10,7 @@ type TitleData = {
     data: TitleData[];
   };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -68,18 +69,9 @@ export const TitleDataIT: DataObject = {
 )],
 };
 
-export const getPriceTableData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return TitleDataEn;
-    case "de":
-      return TitleDataDE;
-    case "hr":
-      return TitleDataHR;
-    case "it":
-      return TitleDataIT;
-    default:
-      // Return default language if specified language is not found
-      return TitleDataEn;
-  }
-};
+export function getPriceTableData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  const d = pack.PriceTable;
+  return { data: [createTitle(d.title, d.title2, d.title3, d.title4)] };
+}
+

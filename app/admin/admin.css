@@ -1,3 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.dash a {
+  text-decoration: none;
+}
+
 .admin {
   min-height: 100vh;
   margin: 0;
@@ -46,7 +54,8 @@
   font-size: 13px;
 }
 
-.admin h1 {
+.admin .calendar h1,
+.admin .login h1 {
   margin: 0 4px;
   min-width: 180px;
   text-align: center;
@@ -323,7 +332,9 @@
   color: #fff;
 }
 
-.admin label {
+.admin .login label,
+.admin .inspector label,
+.admin .details label {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -333,7 +344,9 @@
   font-weight: 600;
 }
 
-.admin input {
+.admin .login input,
+.admin .inspector input,
+.admin .details input {
   height: 48px;
   border: 1px solid #dddddd;
   border-radius: 12px;
@@ -416,6 +429,7 @@
 }
 
 .admin .login button {
+  width: 100%;
   margin-top: 16px;
   height: 48px;
   border: 0;
@@ -449,7 +463,8 @@
     margin-bottom: 10px;
   }
 
-  .admin h1 {
+  .admin .calendar h1,
+  .admin .login h1 {
     min-width: 0;
     font-size: 18px;
   }

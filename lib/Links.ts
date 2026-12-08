@@ -8,6 +8,7 @@ type DataObject = {
   NavData: LinksData[];
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -66,18 +67,7 @@ export const NavigationLinksIT: DataObject = {
   ),
 };
 
-export const getNavigationLinks = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return NavigationLinksEn;
-    case "de":
-      return NavigationLinksDE;
-    case "hr":
-      return NavigationLinksHR;
-    case "it":
-      return NavigationLinksIT;
-    default:
-      // Return default language if specified language is not found
-      return NavigationLinksEn;
-  }
-};
+export function getNavigationLinks(language?: string): DataObject {
+  const pack = useLivePack(language);
+  return { NavData: replaceTitle(linksData, pack.Navigation.navlinks, pack.Navigation.navLinksButton) };
+}

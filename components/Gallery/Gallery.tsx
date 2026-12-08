@@ -15,7 +15,7 @@ import { useFourGalleryContext } from "./FourGallery";
 
 type Props = {
   initIndex: number;
-  library: { src: StaticImageData; alt: string }[];
+  library: { src: StaticImageData | string; alt: string; width?: number; height?: number }[];
 };
 
 function Gallery({ initIndex, library }: Props) {
@@ -108,9 +108,11 @@ function Gallery({ initIndex, library }: Props) {
                     <Image
                       src={image.src}
                       alt={image.alt}
-                      placeholder="blur"
                       className="object-contain object-center h-[300px] sm:h-[750px] sm:min-h-[500px] sm:min-w-[700px] min-w-full m-auto"
                       loading="lazy"
+                      {...(typeof image.src === "string"
+                        ? { width: image.width || 1600, height: image.height || 1067 }
+                        : { placeholder: "blur" as const })}
                     />
                   </div>
                 </div>

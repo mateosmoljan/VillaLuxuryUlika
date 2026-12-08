@@ -11,6 +11,7 @@ type DataObject = {
   data: AccommodationsData[];
 };
 
+import { useLivePack } from "@/lib/content/useLivePack";
 import enData from "@/messages/en.json";
 import deData from "@/messages/de.json";
 import hrData from "@/messages/hr.json";
@@ -88,18 +89,9 @@ export const AccommodationDataIT: DataObject = {
   ],
 };
 
-export const getAccommodationData = (language: string): DataObject => {
-  switch (language) {
-    case "en":
-      return AccommodationDataEn;
-    case "de":
-      return AccommodationDataDE;
-    case "hr":
-      return AccommodationDataHR;
-    case "it":
-      return AccommodationDataIT;
-    default:
-      // Return default language if specified language is not found
-      return AccommodationDataEn;
-  }
-};
+export function getAccommodationData(language?: string): DataObject {
+  const pack = useLivePack(language);
+  const d = pack.Acommodation;
+  return { data: [createAccommodation(d.subtitle, d.title, d.card_title, d.card_des, d.card_des2, d.card_des3)] };
+}
+

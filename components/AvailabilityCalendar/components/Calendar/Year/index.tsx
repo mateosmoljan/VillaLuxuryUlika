@@ -9,6 +9,7 @@ import {
   getMonthName,
 } from "./../Utils";
 import { getDailyPrice } from "@/lib/dailyPrices";
+import { useCalendarLive } from "@/components/site/CalendarLive";
 
 dayjs.extend(isBetween);
 
@@ -19,6 +20,7 @@ const Year: React.FC<IYear> = ({
   lateCheckouts = [],
   monthsFrom = 1,
 }): JSX.Element => {
+  const { patches } = useCalendarLive();
   const _year = activeYear || dayjs().year();
 
   return (
@@ -74,12 +76,16 @@ const Year: React.FC<IYear> = ({
                   ? lateCheckouts.includes(_date)
                   : false;
 
-                const price = getDailyPrice(_year, month, day);
+                const iso = `${_year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                const patch = patches[iso];
+                const basePrice = getDailyPrice(_year, month, day);
+                const price = patch && "price" in patch ? patch.price ?? null : basePrice;
+                const isClosed = Boolean(patch?.closed);
 
                 return (
                   <div
                     key={pos}
-                    className={`day ${isBooked ? "booked" : ""} ${
+                    className={`day ${isBooked || isClosed ? "booked" : ""} ${
                       isLateCheckout ? "isLateCheckout" : ""
                     } `}
 

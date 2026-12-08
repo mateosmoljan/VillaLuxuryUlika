@@ -1,13 +1,17 @@
-import { createHmac, timingSafeEqual } from "crypto";
+import { createHash, createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 
-export const ADMIN_COOKIE = "ulika_admin";
+export const ADMIN_COOKIE = "host_session";
 const SESSION_MS = 12 * 60 * 60 * 1000;
 const attempts = new Map<string, { count: number; reset: number }>();
 
+export function passwordHash() {
+  return process.env.HOST_PASSWORD_HASH || "";
+}
+
 export function isAuthConfigured() {
-  return Boolean(process.env.ADMIN_PASSWORD_HASH && process.env.SESSION_SECRET);
+  return Boolean(process.env.HOST_EMAIL && passwordHash() && process.env.SESSION_SECRET);
 }
 
 export function allowLogin(ip: string) {
@@ -21,9 +25,17 @@ export function allowLogin(ip: string) {
   return row.count <= 8;
 }
 
+export function emailsMatch(email: string) {
+  const expected = (process.env.HOST_EMAIL || "").trim().toLowerCase();
+  const given = email.trim().toLowerCase();
+  const left = createHash("sha256").update(expected).digest();
+  const right = createHash("sha256").update(given).digest();
+  return expected.length > 0 && timingSafeEqual(left, right);
+}
+
 export async function passwordMatches(password: string) {
-  const hash = process.env.ADMIN_PASSWORD_HASH || "";
-  if (!hash || !password) return false;
+  const hash = passwordHash();
+  if (!hash || !password || hash === password) return false;
   return bcrypt.compare(password, hash);
 }
 
@@ -60,7 +72,7 @@ export function sessionCookieOptions() {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: SESSION_MS / 1000,
   };

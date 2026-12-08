@@ -4,7 +4,15 @@
  */
 export const defaultMinNights = 3;
 
-export const minStayWindows: { from: string; to: string; nights: number }[] = [
+export type StayWindow = { from: string; to: string; nights: number };
+
+export type StayRuleSet = {
+  defaultNights: number;
+  easterNights: number;
+  windows: StayWindow[];
+};
+
+export const minStayWindows: StayWindow[] = [
   { from: "12-29", to: "01-01", nights: 4 },
   { from: "05-08", to: "06-04", nights: 4 },
   { from: "06-05", to: "09-10", nights: 7 },
@@ -38,19 +46,27 @@ export function easterArrivalWindow(year: number) {
   return { from: shiftIso(sunday, -3), to: shiftIso(sunday, 1) };
 }
 
-export function minimumNights(arrivalIso: string) {
+export function builtinStayRules(): StayRuleSet {
+  return {
+    defaultNights: defaultMinNights,
+    easterNights: easterMinNights,
+    windows: minStayWindows,
+  };
+}
+
+export function minimumNights(arrivalIso: string, rules: StayRuleSet = builtinStayRules()) {
   const year = Number(arrivalIso.slice(0, 4));
   const easter = easterArrivalWindow(year);
-  if (arrivalIso >= easter.from && arrivalIso <= easter.to) return easterMinNights;
+  if (arrivalIso >= easter.from && arrivalIso <= easter.to) return rules.easterNights;
   const monthDay = arrivalIso.slice(5);
-  for (const window of minStayWindows) {
+  for (const window of rules.windows) {
     const wraps = window.from > window.to;
     const inside = wraps
       ? monthDay >= window.from || monthDay <= window.to
       : monthDay >= window.from && monthDay <= window.to;
     if (inside) return window.nights;
   }
-  return defaultMinNights;
+  return rules.defaultNights;
 }
 
 export function minimumStayMessage(locale: string, nights: number) {

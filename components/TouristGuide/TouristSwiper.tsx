@@ -3,6 +3,7 @@ import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { getTouristGuideData } from "@/lib/TouristImageData";
+import { useResolvedMedia } from "@/lib/media/useResolvedMedia";
 import Image from "next/image";
 import { NextArrow, PrevArrow } from "./SwiperNavButtonsGuide";
 import { Link } from "@/navigation";
@@ -11,6 +12,7 @@ import { useLocale } from "next-intl";
 function TouristSwiper() {
   const localeActive = useLocale();
   const PhotogalleriesData = getTouristGuideData(localeActive);
+  const slides = useResolvedMedia("surroundings", PhotogalleriesData.data, localeActive);
 
   const settings = {
     dots: false,
@@ -49,7 +51,7 @@ function TouristSwiper() {
     <>
       <div className="tourist-guide max-w-full">
         <Slider {...settings}>
-          {PhotogalleriesData.data.slice(0, 6).map((image, index) => (
+          {slides.slice(0, 6).map((image, index) => (
             <div key={index} className="xl:h-80 h-96">
               <Link
                 href="/surroundings"
@@ -57,8 +59,10 @@ function TouristSwiper() {
               >
                 <Image
                   src={image.src}
-                  alt={image.alt}
-                  placeholder="blur"
+                  alt={image.altOverride || image.alt || ""}
+                  {...(typeof image.src === "string"
+                    ? { width: 1600, height: 1067 }
+                    : { placeholder: "blur" as const })}
                   className="object-cover  h-full w-full rounded-md"
                   loading="lazy"
                 />
