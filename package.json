@@ -8,7 +8,7 @@
     "partytown": "partytown copylib public/~partytown",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --experimental-strip-types --test lib/calendarData.test.ts lib/content/tree.test.ts lib/content/fieldLabels.test.ts"
+    "test": "node --experimental-strip-types --test lib/calendarData.test.ts lib/content/tree.test.ts lib/content/fieldLabels.test.ts lib/content/footerCredit.test.ts lib/media/publicStore.test.ts"
   },
   "dependencies": {
     "@builder.io/partytown": "^0.10.2",

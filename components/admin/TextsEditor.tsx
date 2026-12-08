@@ -99,9 +99,17 @@ export default function TextsEditor() {
         </button>
       </div>
       {notice ? <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm">{notice}</p> : null}
-      <div className="flex max-w-full gap-2 overflow-x-auto pb-1">
+      <label className="block text-sm font-medium text-stone-800 sm:hidden">
+        Stranica
+        <select value={page} onChange={(event) => setPage(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-stone-300 bg-white px-3 font-normal">
+          {pages.map((item) => (
+            <option key={item} value={item}>{item}</option>
+          ))}
+        </select>
+      </label>
+      <div className="hidden max-w-full flex-wrap gap-2 sm:flex">
         {pages.map((item) => (
-          <button key={item} type="button" onClick={() => setPage(item)} className={`inline-flex h-11 shrink-0 items-center rounded-full px-3 text-sm ${item === page ? "bg-stone-900 text-white" : "bg-white text-stone-600 ring-1 ring-stone-200"}`}>
+          <button key={item} type="button" onClick={() => setPage(item)} className={`inline-flex h-11 items-center rounded-full px-3 text-sm ${item === page ? "bg-stone-900 text-white" : "bg-white text-stone-600 ring-1 ring-stone-200"}`}>
             {item}
           </button>
         ))}

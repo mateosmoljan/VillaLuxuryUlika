@@ -2,7 +2,8 @@ import { promises as fs } from "fs";
 import path from "path";
 import sharp from "sharp";
 import { put } from "@vercel/blob";
-import { blobConfigured, newId } from "@/lib/db/store";
+import { newId } from "@/lib/db/store";
+import { publicMediaToken, removePublicBlob } from "@/lib/media/blobMedia";
 
 const MAX_EDGE = 2400;
 
@@ -16,25 +17,32 @@ export async function saveImage(file: Buffer) {
   const id = newId("img");
   const size = { width: info.width || width, height: info.height || Math.round(width * 0.67) };
 
-  if (blobConfigured()) {
-    const token = process.env.BLOB_READ_WRITE_TOKEN;
+  const token = await publicMediaToken();
+  if (token) {
     const web = await put(`media/${id}.webp`, webp, {
       access: "public",
       token,
       addRandomSuffix: false,
+      allowOverwrite: true,
       contentType: "image/webp",
     });
-    const av = await put(`media/${id}.avif`, avif, {
-      access: "public",
-      token,
-      addRandomSuffix: false,
-      contentType: "image/avif",
-    });
-    return { src: web.url, avif: av.url, ...size };
+    try {
+      const av = await put(`media/${id}.avif`, avif, {
+        access: "public",
+        token,
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "image/avif",
+      });
+      return { src: web.url, avif: av.url, ...size };
+    } catch (error) {
+      await removePublicBlob(web.url, token);
+      throw error;
+    }
   }
 
   if (process.env.VERCEL) {
-    throw new Error("Slike: spremanje još nije spremno.");
+    throw new Error("Slike: spremanje ne radi.");
   }
 
   const dir = path.join(process.cwd(), "public", "uploads");

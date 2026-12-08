@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { hasSession } from "@/lib/adminSession";
 import { ensureSeeded } from "@/lib/db/seed";
 import { blobConfigured, getContentStore } from "@/lib/db/store";
+import { mediaUploadsWork } from "@/lib/media/blobMedia";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export async function GET() {
     source: store.source,
     writable: store.writable,
     notice: store.notice,
-    blob: blobConfigured(),
+    blob: await mediaUploadsWork(),
     counts: {
       texts: texts.length,
       media: media.length,

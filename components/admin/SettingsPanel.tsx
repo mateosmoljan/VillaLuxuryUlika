@@ -50,13 +50,14 @@ export default function SettingsPanel() {
         )}
       </section>
       <section className="rounded-2xl border border-stone-200 bg-white p-4">
-        <h2 className="font-semibold">{status?.blob ? "Slike: spremanje radi" : "Slike: spremanje još nije spremno"}</h2>
+        <h2 className="font-semibold">{!status ? "Slike: …" : status.blob ? "Slike: spremanje radi" : "Slike: spremanje ne radi"}</h2>
+        {status && !status.blob ? <p className="mt-1 text-sm text-stone-500">Nove fotografije se još ne mogu spremiti. Postojeće slike na stranici ostaju.</p> : null}
         <ul className="mt-3 space-y-3">
           {envHelp.map(([key, label, help]) => (
             <li key={key} className="text-sm">
               <p className="font-medium text-stone-800">
                 {label}{" "}
-                <span className={status?.env[key] ? "text-emerald-700" : "text-stone-400"}>{status?.env[key] ? "postavljeno" : "nije postavljeno ovdje"}</span>
+                <span className={(key === "BLOB_READ_WRITE_TOKEN" ? status?.blob : status?.env[key]) ? "text-emerald-700" : "text-stone-400"}>{(key === "BLOB_READ_WRITE_TOKEN" ? status?.blob : status?.env[key]) ? "postavljeno" : "nije postavljeno ovdje"}</span>
               </p>
               <p className="text-sm font-normal text-stone-500">{help}</p>
             </li>

@@ -53,7 +53,7 @@ export default function Overview() {
         </div>
         <div className="min-w-0 rounded-2xl border border-stone-200 bg-white p-4">
           <p className="text-base font-medium">{slikeLine(status)}</p>
-          <p className="mt-1 text-sm leading-relaxed text-stone-500">Nove fotografije spremaju se i smanjuju same.</p>
+          <p className="mt-1 text-sm leading-relaxed text-stone-500">{slikeHint(status)}</p>
         </div>
       </div>
     </div>
@@ -75,5 +75,10 @@ function bazaHint(status: Status | null) {
 
 function slikeLine(status: Status | null) {
   if (!status) return "Slike: …";
-  return status.blob ? "Slike: spremanje radi" : "Slike: spremanje još nije spremno";
+  return status.blob ? "Slike: spremanje radi" : "Slike: spremanje ne radi";
+}
+
+function slikeHint(status: Status | null) {
+  if (!status?.blob) return "Nove fotografije se još ne mogu spremiti. Postojeće slike na stranici ostaju.";
+  return "Nove fotografije spremaju se i smanjuju same.";
 }

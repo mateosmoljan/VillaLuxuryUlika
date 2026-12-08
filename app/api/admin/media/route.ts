@@ -4,6 +4,7 @@ import { publishSite } from "@/lib/content/publish";
 import { collectionLabels, mediaCatalogs, type MediaCollection } from "@/lib/media/catalog";
 import { ensureSeeded } from "@/lib/db/seed";
 import { getContentStore } from "@/lib/db/store";
+import { isPrivateStoreError } from "@/lib/media/publicStore";
 import { saveImage } from "@/lib/media/saveImage";
 import type { MediaRow } from "@/lib/db/types";
 
@@ -42,6 +43,9 @@ export async function PUT(request: Request) {
   if (!body.collection || !isCollection(body.collection) || !Array.isArray(body.items)) {
     return NextResponse.json({ error: "invalid" }, { status: 400 });
   }
+  if (body.items.some((item) => !String(item.src || "").trim())) {
+    return NextResponse.json({ error: "Slike: spremanje ne radi." }, { status: 503 });
+  }
   const items = body.items.map((item, position) => ({
     id: String(item.id),
     collection: body.collection as string,
@@ -69,9 +73,12 @@ export async function POST(request: Request) {
   if (file.size > 20 * 1024 * 1024) return NextResponse.json({ error: "size" }, { status: 400 });
   try {
     const saved = await saveImage(Buffer.from(await file.arrayBuffer()));
+    if (!saved.src) return NextResponse.json({ error: "Slike: spremanje ne radi." }, { status: 503 });
     return NextResponse.json(saved);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "upload_failed";
+    const message = error instanceof Error && !isPrivateStoreError(error) && error.message.startsWith("Slike:")
+      ? error.message
+      : "Slike: spremanje ne radi.";
     return NextResponse.json({ error: message }, { status: 503 });
   }
 }

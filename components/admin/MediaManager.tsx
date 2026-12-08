@@ -71,9 +71,9 @@ export default function MediaManager() {
     const body = new FormData();
     body.set("file", file);
     const response = await fetch("/api/admin/media", { method: "POST", body });
-    const data = await response.json();
-    if (!response.ok) {
-      toast.error(data.error || "Upload nije uspio.");
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.src) {
+      toast.error(typeof data.error === "string" ? data.error : "Slike: spremanje ne radi.");
       return;
     }
     setItems((current) => {
